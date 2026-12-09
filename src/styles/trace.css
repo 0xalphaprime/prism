@@ -159,9 +159,10 @@
 
 /* Main Trace Column */
 .trace-main {
-  padding: 1.35rem 1.8rem 3.5rem;
-  max-width: 1020px;
+  padding: 1.35rem 2rem 3.5rem;
+  max-width: 1160px;
   width: 100%;
+  margin: 0 auto;
   display: grid;
   gap: 1.15rem;
   align-content: start;

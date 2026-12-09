@@ -6,13 +6,12 @@ import { orderedModelOptions, type ModelRef } from "@/lib/providers";
 import type { NodeKind, PrismNodeData } from "@/lib/types";
 import { useGraphStore } from "@/store/graph-store";
 
-function moduleCode(kind: NodeKind, id: string): string {
-  const short = id.replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase();
-  if (kind === "context") return `IN-00 // ${short || "HUB"}`;
-  if (kind === "context-source") return `SRC // ${short || "FEED"}`;
-  if (kind === "router") return `RT-01 // ${short || "SPLIT"}`;
-  if (kind === "merge") return `JG-04 // ${short || "JUDGE"}`;
-  return `AG // ${short || "NODE"}`;
+function moduleCode(kind: NodeKind): string {
+  if (kind === "context") return "IN-00 // CONTEXT HUB";
+  if (kind === "context-source") return "SRC // CONTEXT FEED";
+  if (kind === "router") return "RT-01 // SPLIT";
+  if (kind === "merge") return "JG-04 // JUDGE · SYNTH";
+  return "AG // AGENT MODULE";
 }
 
 function fmtLatency(ms?: number): string {
@@ -117,13 +116,18 @@ export function TelemetryDeck() {
   return (
     <aside className="hw-deck" aria-label="Module telemetry deck">
       <div className="hw-deck-head">
-        <div>
+        <div style={{ minWidth: 0 }}>
           <div className="hw-deck-id">
-            {moduleCode(d.kind, node.id)} · {explicit ? "LOCKED" : "MONITOR"}
+            {moduleCode(d.kind)} · {explicit ? "LOCKED" : "MONITOR"}
           </div>
           <h2 className="hw-deck-name">{d.label}</h2>
         </div>
-        <Link href={`/node/${node.id}`} className="btn btn-sm" title="Open full module inspector">
+        <Link
+          href={`/node/${node.id}`}
+          className="btn btn-sm"
+          style={{ flexShrink: 0 }}
+          title="Open full module inspector"
+        >
           FULL ↗
         </Link>
       </div>

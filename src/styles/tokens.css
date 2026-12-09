@@ -219,6 +219,14 @@ kbd,
   color: #0b0c0e;
 }
 
+.btn-primary:disabled {
+  opacity: 1;
+  background: #231915;
+  border-color: rgba(255, 90, 31, 0.38);
+  color: #e6a892;
+  box-shadow: none;
+}
+
 /* Illuminated Chalk Secondary Key */
 .btn-accent {
   background: var(--ink);

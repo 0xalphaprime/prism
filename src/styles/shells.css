@@ -59,10 +59,10 @@
   min-width: 0;
 }
 
-.rack-header-left {
+.rack-left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
   min-width: 0;
   flex-shrink: 0;
 }
@@ -70,17 +70,17 @@
 .rack-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.42rem;
   text-decoration: none;
   color: var(--ink);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.rack-brand-mark {
+.rack-mark {
   width: 22px;
   height: 22px;
   border-radius: 2px;
@@ -88,14 +88,21 @@
   color: #0b0c0e;
   display: grid;
   place-items: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   line-height: 1;
+  flex-shrink: 0;
 }
 
-.rack-brand-sub {
+.rack-word {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.rack-unit {
   color: var(--ink-faint);
   font-weight: 400;
+  font-size: 0.66rem;
 }
 
 /* Hardware Mode Switch Bank ([01 LAB] [02 EVAL] [03 BOARD]) */
@@ -157,10 +164,10 @@
 }
 
 /* Center Architecture Patch Control + Bracket Tabs */
-.rack-header-center {
+.rack-center {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.42rem;
   min-width: 0;
   flex: 1 1 auto;
   justify-content: center;
@@ -175,14 +182,14 @@
   border-radius: var(--radius-sm);
   padding: 1px 3px;
   min-width: 0;
-  max-width: 17.5rem;
+  max-width: 14.5rem;
 }
 
 .patch-picker-k {
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   color: var(--ink-faint);
   letter-spacing: 0.08em;
-  padding: 0 0.25rem;
+  padding: 0 0.24rem;
   text-transform: uppercase;
 }
 
@@ -191,12 +198,12 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono), monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 500;
-  padding: 0.2rem 0.25rem;
+  padding: 0.18rem 0.2rem;
   outline: none;
-  max-width: 12.5rem;
-  min-width: 7rem;
+  max-width: 9.8rem;
+  min-width: 6.2rem;
   cursor: pointer;
 }
 
@@ -205,21 +212,25 @@
   color: var(--ink);
 }
 
+.patch-picker .btn-icon,
 .patch-step-btn {
   border: none;
   background: transparent;
   color: var(--ink-soft);
-  padding: 0.14rem 0.3rem;
+  padding: 0.14rem 0.28rem;
   cursor: pointer;
   font-size: 0.75rem;
   border-radius: 2px;
+  line-height: 1;
 }
 
+.patch-picker .btn-icon:hover:not(:disabled),
 .patch-step-btn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.08);
   color: var(--ink);
 }
 
+.patch-picker .btn-icon:disabled,
 .patch-step-btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
@@ -228,16 +239,16 @@
 .rack-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 0.18rem;
+  gap: 0.12rem;
 }
 
 .rack-tab {
-  padding: 0.22rem 0.46rem;
+  padding: 0.22rem 0.4rem;
   border-radius: 2px;
   border: 1px solid transparent;
   font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.07em;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-soft);
   text-decoration: none;
@@ -257,25 +268,26 @@
 }
 
 /* Right Provider LED Strip + Popovers */
-.rack-header-right {
+.rack-right {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.34rem;
   flex-shrink: 0;
 }
 
 .provider-led-strip {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.2rem 0.55rem;
+  gap: 0.45rem;
+  padding: 0.18rem 0.48rem;
   background: var(--bg-well);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   letter-spacing: 0.06em;
   color: var(--ink-soft);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .provider-led-strip:hover {
@@ -372,12 +384,13 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--bg-well);
-  padding: 0.12rem 0.42rem;
+  padding: 0.14rem 0.45rem;
+  flex-shrink: 0;
 }
 
 .identity-kicker {
   font-family: var(--font-mono), monospace;
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -388,10 +401,10 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 500;
-  width: 4.4rem;
-  padding: 0.04rem 0.1rem;
+  width: 6.4rem;
+  padding: 0.04rem 0.08rem;
   outline: none;
 }
 
@@ -401,8 +414,10 @@
   border-top: 1px solid var(--line-strong);
   background: var(--bg-panel);
   padding: 0 0.85rem;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  gap: 0.85rem;
   z-index: 30;
 }
 
@@ -419,6 +434,7 @@
   align-items: center;
   gap: 0.6rem;
   min-width: 0;
+  width: 100%;
 }
 
 .talk-form {
