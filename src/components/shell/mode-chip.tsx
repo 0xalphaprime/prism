@@ -2,10 +2,28 @@ import Link from "next/link";
 
 export type PrismMode = "lab" | "eval" | "board";
 
-const MODES: Array<{ id: PrismMode; label: string; href: string; title: string }> = [
-  { id: "lab", label: "Lab", href: "/", title: "Agent graph workbench" },
-  { id: "eval", label: "Eval", href: "/eval", title: "Architecture evaluation harness" },
-  { id: "board", label: "Board", href: "/board", title: "Personal board deliberation room" },
+const MODES: Array<{
+  id: PrismMode;
+  num: string;
+  label: string;
+  href: string;
+  title: string;
+}> = [
+  { id: "lab", num: "01", label: "LAB", href: "/", title: "Agent graph workbench" },
+  {
+    id: "eval",
+    num: "02",
+    label: "EVAL",
+    href: "/eval",
+    title: "Architecture evaluation bench",
+  },
+  {
+    id: "board",
+    num: "03",
+    label: "BOARD",
+    href: "/board",
+    title: "Personal board deliberation console",
+  },
 ];
 
 export function ModeSwitcher({ active }: { active: PrismMode }) {
@@ -22,7 +40,7 @@ export function ModeSwitcher({ active }: { active: PrismMode }) {
             title={m.title}
           >
             <span className="mode-seg-pip" aria-hidden />
-            {m.label}
+            {m.num} {m.label}
           </Link>
         );
       })}

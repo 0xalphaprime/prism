@@ -66,14 +66,14 @@ export function RunBar() {
           title={
             runBusy
               ? "Run in progress"
-              : "Walk the pathway until Judge finishes or an error stops it"
+              : "Execute the entire pathway until synthesis completes"
           }
           onClick={() => {
             jumpToTrace();
             void runAll();
           }}
         >
-          {runBusy ? "Running…" : "Run all"}
+          {runBusy ? "● RUNNING…" : "▶ RUN ALL"}
         </button>
         <button
           type="button"
@@ -91,7 +91,7 @@ export function RunBar() {
             void stepRun();
           }}
         >
-          Step
+          ⏭ STEP
         </button>
         <button
           type="button"
@@ -100,28 +100,27 @@ export function RunBar() {
           disabled={runBusy}
           title="Clear node outputs and reset run status"
         >
-          Reset
+          ↺ RESET
         </button>
+        {!onTrace ? (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => relayoutFlow()}
+            title="Auto-align module grid layout"
+          >
+            ⊞ LAYOUT
+          </button>
+        ) : null}
 
         <details ref={toolsRef} className="run-tools-menu">
-          <summary className="btn">Tools</summary>
+          <summary className="btn">TOOLS</summary>
           <div className="run-tools-popover">
-            {!onTrace ? (
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  relayoutFlow();
-                  closeTools();
-                }}
-              >
-                Clean layout
-              </button>
-            ) : (
+            {onTrace ? (
               <Link href="/" className="btn" onClick={closeTools}>
-                Back to graph
+                Back to canvas
               </Link>
-            )}
+            ) : null}
             <button
               type="button"
               className="btn"
@@ -142,7 +141,7 @@ export function RunBar() {
                 closeTools();
               }}
             >
-              Save architecture
+              Save patch
             </button>
             {!onTrace ? (
               <button

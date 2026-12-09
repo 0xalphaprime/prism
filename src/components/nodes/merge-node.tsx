@@ -25,24 +25,31 @@ function formatTelemetry(metrics?: NodeMetrics): string | null {
 export function MergeNode({ data, selected }: NodeProps<MergeNodeType>) {
   const snippet =
     data.status === "done" && data.output?.trim()
-      ? data.output.trim().replace(/\s+/g, " ").slice(0, 160)
+      ? data.output.trim().replace(/\s+/g, " ").slice(0, 140)
       : null;
   const stat = formatTelemetry(data.metrics);
+  const tokens = (data.metrics?.tokensIn ?? 0) + (data.metrics?.tokensOut ?? 0);
 
   return (
     <NodeShell
       kind="merge"
+      channelTag="JG-04 // JUDGE · SYNTH"
+      rightTag={stat ?? data.status}
       label={data.label}
       subtitle={data.role ?? "Synthesize & judge"}
       status={data.status}
       selected={selected}
+      tokens={tokens}
+      showMeter
     >
       {snippet ? <div className="prism-node-snippet">{snippet}</div> : null}
       <div className="prism-node-telemetry">
         <span className="prism-node-telemetry-model">
-          {data.model ? modelLabel(data.model) : "unassigned"}
+          {data.model ? modelLabel(data.model) : "UNASSIGNED"}
         </span>
-        {stat ? <span className="prism-node-telemetry-stat">{stat}</span> : null}
+        <span className="prism-node-telemetry-stat">
+          T:{(data.sampling?.temperature ?? 0.1).toFixed(1)}
+        </span>
       </div>
     </NodeShell>
   );

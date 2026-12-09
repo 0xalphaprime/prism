@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArchitectureBar } from "@/components/shell/architecture-bar";
-import { BrandMark } from "@/components/shell/brand-mark";
 import { IdentityChip } from "@/components/shell/identity-chip";
 import { ModeSwitcher } from "@/components/shell/mode-chip";
 
@@ -19,22 +18,35 @@ export function SecondaryShell({ title, children }: SecondaryShellProps) {
 
   return (
     <div className={`secondary-shell${evalMode ? " is-eval-mode" : ""}`}>
-      <header className="brand-bar">
-        <div className="brand-bar-left">
-          <Link href="/" className="brand-mark-link" title="Prism — back to graph">
-            <BrandMark />
-            <div className="brand-copy">
-              <span className="brand-name">Prism</span>
-              {!evalMode ? <span className="brand-tag">{title}</span> : null}
-            </div>
+      <header className="rack-header">
+        <div className="rack-left">
+          <Link href="/" className="rack-brand" title="Prism — back to workbench">
+            <span className="rack-mark" aria-hidden>
+              ▲
+            </span>
+            <span className="rack-word">PRISM</span>
+            <span className="rack-unit">
+              {evalMode ? "// EVAL-BENCH" : `// ${title.toUpperCase()}`}
+            </span>
           </Link>
           <ModeSwitcher active={evalMode ? "eval" : "lab"} />
         </div>
-        <div className="brand-actions">
-          <IdentityChip />
-        </div>
+
+        {evalMode ? (
+          <>
+            <div className="rack-center">
+              <span className="rack-unit">
+                CALIBRATED MULTI-ARCHITECTURE COMPARATOR · BLIND PAIRWISE
+              </span>
+            </div>
+            <div className="rack-right">
+              <IdentityChip />
+            </div>
+          </>
+        ) : (
+          <ArchitectureBar />
+        )}
       </header>
-      {evalMode ? null : <ArchitectureBar />}
       <main className="secondary-shell-main">{children}</main>
     </div>
   );

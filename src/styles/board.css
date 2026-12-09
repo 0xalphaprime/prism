@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Personal Board — Editorial Deliberation Room, Citation Pills & Views
+   Option B — Personal Board Flight Director Deliberation Console
    ========================================================================== */
 
 .board-shell {
@@ -9,71 +9,310 @@
   background: var(--bg);
 }
 
-.board-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.board-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink-soft);
-  padding: 0.28rem 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
-}
-
-.board-tab:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.055);
-}
-
-.board-tab.is-active {
-  color: var(--ink);
-  background: var(--bg-node);
-  border-color: var(--line-strong);
-}
-
-/* ── Board Workspace Container ── */
 .board-workspace {
-  max-width: 960px;
+  max-width: 1320px;
 }
 
 .board-workspace.is-wide {
-  max-width: 1240px;
+  max-width: 1380px;
 }
 
 .board-actions {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.42rem;
   flex-wrap: wrap;
 }
 
-/* ── Cards & Sections ── */
-.board-card {
+/* ── Top 4-Channel Seat Matrix (SEAT-01..04) ── */
+.board-seat-matrix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.65rem;
+}
+
+.board-bay {
+  text-align: left;
+  padding: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  display: grid;
+  grid-template-rows: 24px 1fr;
+  cursor: pointer;
+  transition: border-color 110ms ease, opacity 110ms ease;
+}
+
+.board-bay:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.board-bay.is-on {
+  border-color: rgba(0, 230, 118, 0.44);
+}
+
+.board-bay:not(.is-on) {
+  opacity: 0.52;
+}
+
+.board-bay-top {
+  background: var(--bg-node);
+  border-bottom: 1px solid var(--line);
+  padding: 0 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+.board-bay.is-on .board-bay-top {
+  color: var(--ink);
+}
+
+.board-bay-body {
+  padding: 0.68rem 0.75rem;
+  display: grid;
+  gap: 0.24rem;
+}
+
+.board-bay-name {
+  font-family: var(--font-tech), sans-serif;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.board-bay-desc {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.board-bay-meta {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6rem;
+  color: var(--ink-faint);
+  display: flex;
+  justify-content: space-between;
+  text-transform: uppercase;
+}
+
+/* ── Main 2-Column Console Deck (Input Deck + Flight Log) ── */
+.board-console-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(320px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.board-prompt-textarea {
+  width: 100%;
+  min-height: 5.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-well);
+  color: #f3f1eb;
+  padding: 0.78rem 0.88rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.24rem;
+  line-height: 1.36;
+  resize: vertical;
+  outline: none;
+}
+
+.board-prompt-textarea:focus {
+  border-color: var(--signal-orange);
+}
+
+.board-dossier-textarea {
+  width: 100%;
+  min-height: 5.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-well);
+  color: var(--ink);
+  padding: 0.68rem 0.8rem;
+  font-size: 0.86rem;
+  line-height: 1.52;
+  resize: vertical;
+  outline: none;
+}
+
+.board-dossier-textarea:focus {
+  border-color: var(--signal-orange);
+}
+
+/* 4-Box Inline Hardware Parameter Strip */
+.board-param-strip {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  gap: 0.5rem;
+  font-family: var(--font-mono), monospace;
+}
+
+.board-pbox {
+  background: var(--bg-well);
   border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0.5rem 0.62rem;
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.board-pbox-k {
+  font-size: 0.56rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.board-pbox-v {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.board-pbox-v.is-green {
+  color: var(--phosphor);
+}
+
+.board-speed-seg {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.board-speed-btn {
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-elevated);
+  color: var(--ink-soft);
+  padding: 0.16rem 0.45rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.board-speed-btn.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0b0c0e;
+}
+
+.board-trigger-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+}
+
+/* Right-Hand Tabular Monospace Flight Log */
+.board-log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+}
+
+.board-log-table th {
+  text-align: left;
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.board-log-table td {
+  padding: 0.62rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.board-log-table tr.is-loose {
+  background: rgba(245, 197, 66, 0.06);
+}
+
+.board-log-link {
+  display: block;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.board-log-link:hover {
+  color: var(--signal-orange);
+}
+
+.board-log-sub {
+  margin-top: 0.18rem;
+  font-size: 0.62rem;
+  color: var(--ink-faint);
+}
+
+.board-tag {
+  display: inline-block;
+  padding: 0.08rem 0.38rem;
+  border-radius: 2px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.board-tag.is-hold {
+  color: var(--gold);
+  border: 1px solid rgba(245, 197, 66, 0.42);
+  background: var(--gold-soft);
+}
+
+.board-tag.is-ok {
+  color: var(--phosphor);
+  border: 1px solid rgba(0, 230, 118, 0.38);
+  background: var(--phosphor-soft);
+}
+
+.board-tag.is-idle {
+  color: var(--ink-soft);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-well);
+}
+
+/* ── Shared Board Cards & Status Banners ── */
+.board-card {
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--bg-elevated);
-  padding: 1.1rem 1.25rem;
+  padding: 1rem 1.15rem;
   display: grid;
   gap: 0.72rem;
 }
 
 .board-card h2 {
   margin: 0;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.2rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-family: var(--font-tech), sans-serif;
+  font-size: 1.12rem;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -93,69 +332,68 @@
 
 .board-standing > summary::after,
 .board-who > summary::after {
-  content: "Toggle";
+  content: "[TOGGLE]";
   font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
   color: var(--ink-faint);
 }
 
-/* ── Status Banners ── */
 .board-search-status {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  padding: 0.6rem 0.9rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
+  padding: 0.52rem 0.8rem;
+  border-radius: 2px;
+  border: 1px solid var(--line-strong);
   background: var(--bg-panel);
-  font-size: 0.8rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
   color: var(--ink-soft);
 }
 
 .board-search-status.is-ok {
-  border-color: rgba(47, 214, 123, 0.26);
+  border-color: rgba(0, 230, 118, 0.34);
 }
 
 .board-search-status.is-bad {
-  border-color: rgba(217, 155, 56, 0.35);
-  background: var(--warn-soft);
+  border-color: rgba(245, 197, 66, 0.42);
+  background: var(--gold-soft);
   color: var(--ink);
 }
 
 .board-error {
   margin: 0;
-  padding: 0.62rem 0.85rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(229, 89, 79, 0.4);
+  padding: 0.58rem 0.8rem;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 69, 58, 0.45);
   background: var(--danger-soft);
-  color: #f49b94;
-  font-size: 0.84rem;
+  color: #ff9c96;
+  font-size: 0.82rem;
 }
 
 .board-notice {
   margin: 0;
-  padding: 0.58rem 0.85rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(47, 214, 123, 0.32);
-  background: var(--ok-soft);
+  padding: 0.54rem 0.8rem;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 230, 118, 0.35);
+  background: var(--phosphor-soft);
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .board-hold {
   margin: 0;
-  padding: 0.65rem 0.9rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(217, 155, 56, 0.38);
-  background: var(--warn-soft);
+  padding: 0.6rem 0.85rem;
+  border-radius: 2px;
+  border: 1px solid rgba(245, 197, 66, 0.42);
+  background: var(--gold-soft);
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .board-hold a {
@@ -165,57 +403,58 @@
 
 .board-sealed {
   margin: 0;
-  padding: 0.65rem 0.9rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(201, 167, 255, 0.3);
-  background: var(--board-soft);
+  padding: 0.6rem 0.85rem;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 90, 31, 0.38);
+  background: var(--signal-orange-soft);
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .board-dirty {
   font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: var(--ink-faint);
 }
 
 .board-dirty.is-dirty {
-  color: var(--warn);
+  color: var(--gold);
 }
 
 .board-flag {
-  color: var(--warn);
-  font-size: 0.78rem;
+  color: var(--gold);
+  font-size: 0.76rem;
 }
 
 .board-path {
   margin: 0;
-  font-size: 0.75rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
   color: var(--ink-faint);
   overflow-wrap: anywhere;
 }
 
 .board-path code {
-  font-size: 0.72rem;
   color: var(--ink-soft);
 }
 
-/* ── Editorial Prose Typography (66ch measure, 1.65 leading) ── */
+/* ── Editorial Prose Typography (for Memos & Opinions) ── */
 .board-prose {
   max-width: 66ch;
-  font-size: 0.96rem;
-  line-height: 1.65;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.06rem;
+  line-height: 1.58;
   color: var(--ink);
   white-space: pre-wrap;
 }
 
 .board-prose-rich {
   max-width: 66ch;
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   line-height: 1.66;
   color: var(--ink);
   display: grid;
-  gap: 0.65rem;
+  gap: 0.62rem;
 }
 
 .board-prose-rich p {
@@ -227,7 +466,7 @@
   margin: 0;
   padding-left: 1.35rem;
   display: grid;
-  gap: 0.32rem;
+  gap: 0.3rem;
 }
 
 .board-prose-rich strong {
@@ -237,9 +476,8 @@
 
 .board-prose-heading {
   font-family: var(--font-display), Georgia, serif;
-  color: var(--ink);
+  color: #ffffff;
   font-weight: 500;
-  letter-spacing: -0.015em;
   margin-top: 0.4rem !important;
 }
 
@@ -252,63 +490,49 @@
 }
 
 .board-prose-heading.is-h3 {
-  font-size: 0.98rem;
-  font-family: var(--font-body), sans-serif;
+  font-size: 0.96rem;
+  font-family: var(--font-tech), sans-serif;
   font-weight: 600;
 }
 
-/* Inline mono citation pills for [S1], [S2], etc. */
 .board-citation {
   display: inline-flex;
   align-items: center;
-  padding: 0.04rem 0.36rem;
+  padding: 0.03rem 0.34rem;
   margin: 0 0.1rem;
-  border-radius: 4px;
-  border: 1px solid rgba(201, 167, 255, 0.35);
-  background: var(--board-soft);
-  color: var(--board-accent);
+  border-radius: 2px;
+  border: 1px solid rgba(255, 90, 31, 0.42);
+  background: var(--signal-orange-soft);
+  color: var(--signal-orange);
   font-family: var(--font-mono), monospace;
   font-size: 0.72em;
-  font-weight: 500;
-  vertical-align: baseline;
-  text-decoration: none;
+  font-weight: 600;
 }
 
-/* ── Member Monogram Chip ── */
 .board-monogram {
   width: 30px;
   height: 30px;
-  border-radius: 6px;
+  border-radius: 2px;
   border: 1px solid var(--line-strong);
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 0.85rem;
-  font-weight: 500;
+  background: var(--bg-well);
+  color: var(--signal-orange);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-/* ── Forms & Session Intake ── */
-.board-intake-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 0.85rem;
-}
-
-.board-intake-pair .field {
-  margin-top: 0;
-}
-
+/* ── Forms & Rules Drawer ── */
 .board-textarea {
-  min-height: 5.5rem;
+  min-height: 6rem;
   line-height: 1.55;
 }
 
 .board-textarea-short {
-  min-height: 5.5rem;
+  min-height: 4.5rem;
 }
 
 .board-textarea-tall {
@@ -316,62 +540,58 @@
 }
 
 .board-standing-text {
-  min-height: 8rem;
+  min-height: 7.5rem;
 }
 
 .board-picks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.5rem;
+  gap: 0.48rem;
 }
 
 .board-pick {
   display: flex;
   align-items: flex-start;
-  gap: 0.55rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--radius-sm);
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: var(--bg-node);
+  background: var(--bg-well);
   cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-
-.board-pick:hover {
-  border-color: var(--line-strong);
 }
 
 .board-pick.is-on {
-  border-color: rgba(201, 167, 255, 0.45);
-  background: rgba(201, 167, 255, 0.08);
+  border-color: var(--signal-orange);
+  background: #1d1614;
 }
 
 .board-pick input {
   margin-top: 0.16rem;
-  accent-color: var(--board-accent);
+  accent-color: var(--signal-orange);
 }
 
 .board-pick span {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.14rem;
 }
 
 .board-pick strong {
+  font-family: var(--font-tech), sans-serif;
   font-size: 0.84rem;
   color: var(--ink);
 }
 
 .board-pick em {
   font-style: normal;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--ink-soft);
   line-height: 1.38;
 }
 
 .board-field-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.7rem;
 }
 
 .board-field-row {
@@ -386,9 +606,9 @@
 
 .board-rules-drawer {
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  padding: 0.65rem 0.85rem;
+  border-radius: 2px;
+  background: var(--bg-well);
+  padding: 0.55rem 0.75rem;
 }
 
 .board-rules-drawer > summary {
@@ -397,20 +617,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--ink);
 }
 
 .board-rules-summary-meta {
   font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   color: var(--ink-faint);
 }
 
 .board-rules-body {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
   border-top: 1px solid var(--line);
   display: grid;
   gap: 0.65rem;
@@ -421,53 +643,50 @@
   gap: 0.25rem;
 }
 
-/* ── Session List & Roster ── */
+/* ── Session Deliberation Room ── */
 .board-session-list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.45rem;
+  gap: 0.42rem;
 }
 
 .board-roster-item {
   display: grid;
-  gap: 0.18rem;
-  padding: 0.72rem 0.9rem;
-  border-radius: var(--radius-sm);
+  gap: 0.16rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--bg-well);
   text-decoration: none;
-  transition: border-color 120ms ease, background 120ms ease;
 }
 
 .board-roster-item:hover {
-  border-color: var(--line-strong);
-  background: var(--bg-node);
+  border-color: var(--signal-orange);
 }
 
 .board-member-name {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1rem;
-  font-weight: 500;
+  font-family: var(--font-tech), sans-serif;
+  font-size: 0.96rem;
+  font-weight: 600;
   color: var(--ink);
   text-decoration: none;
 }
 
 .board-member-title {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--ink-soft);
 }
 
 .board-member-meta {
   margin: 0;
   font-family: var(--font-mono), monospace;
-  font-size: 0.69rem;
+  font-size: 0.66rem;
   color: var(--ink-faint);
 }
 
-/* ── Session Deliberation Room Hero Band ── */
 .board-hero-band {
   display: grid;
   gap: 1rem;
@@ -483,235 +702,233 @@
 }
 
 .board-memo {
-  border: 1px solid rgba(201, 167, 255, 0.3);
+  border: 1px solid var(--signal-orange);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgba(201, 167, 255, 0.05) 0%, var(--bg-elevated) 100%);
-  padding: 1.25rem 1.35rem;
+  background: var(--bg-elevated);
+  padding: 1.15rem 1.25rem;
   display: grid;
-  gap: 0.85rem;
+  gap: 0.8rem;
   align-content: start;
 }
 
 .board-memo[data-seat="generalist"] {
   border-color: var(--line-strong);
-  background: var(--bg-elevated);
 }
 
-/* ── View Toggle Bar (Compare opinions vs Inspect research trails) ── */
 .board-view-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  padding: 0.55rem 0.85rem;
+  padding: 0.5rem 0.8rem;
   border-radius: var(--radius);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--bg-panel);
 }
 
 .board-view-toggle {
   display: inline-flex;
   padding: 2px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  border-radius: 2px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-well);
   gap: 2px;
 }
 
 .board-view-btn {
   border: none;
-  border-radius: 4px;
+  border-radius: 2px;
   background: transparent;
   color: var(--ink-soft);
-  padding: 0.28rem 0.68rem;
-  font-size: 0.78rem;
-  font-weight: 500;
+  padding: 0.26rem 0.65rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
 }
 
 .board-view-btn.is-active {
-  background: var(--bg-node);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--ink);
+  color: #0b0c0e;
+  font-weight: 600;
 }
 
 .board-member-switcher {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   flex-wrap: wrap;
 }
 
-/* ── Member Seats ── */
 .board-seats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1rem;
+  gap: 0.95rem;
   align-items: start;
 }
 
 .board-seat {
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--bg-elevated);
-  padding: 1.1rem 1.2rem;
+  padding: 1rem 1.1rem;
   display: grid;
-  gap: 0.85rem;
+  gap: 0.8rem;
   align-content: start;
 }
 
 .board-seat.is-dropped {
-  opacity: 0.62;
+  opacity: 0.58;
 }
 
 .board-seat-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
 .board-seat-head-left {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
+  gap: 0.6rem;
   min-width: 0;
 }
 
 .board-seat-head h2 {
   margin: 0;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.15rem;
-  font-weight: 500;
-  color: var(--ink);
+  font-family: var(--font-tech), sans-serif;
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .board-seat-link {
-  font-size: 0.76rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
   color: var(--ink-soft);
   text-decoration: none;
   flex-shrink: 0;
 }
 
 .board-seat-link:hover {
-  color: var(--ink);
+  color: var(--signal-orange);
 }
 
 .board-seat-foot {
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line);
 }
 
-/* Step Chips */
 .board-steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.32rem;
+  gap: 0.28rem;
 }
 
 .board-step {
   font-family: var(--font-mono), monospace;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 0.14rem 0.42rem;
-  border-radius: 4px;
+  letter-spacing: 0.07em;
+  padding: 0.12rem 0.38rem;
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--bg-well);
   color: var(--ink-faint);
 }
 
 .board-step.is-done {
-  color: var(--ok);
-  border-color: rgba(47, 214, 123, 0.3);
-  background: var(--ok-soft);
+  color: var(--phosphor);
+  border-color: rgba(0, 230, 118, 0.38);
+  background: var(--phosphor-soft);
 }
 
 .board-step.is-running {
-  color: var(--tone-agent-hot);
-  border-color: rgba(78, 240, 149, 0.45);
-  background: var(--ok-soft);
+  color: var(--signal-orange);
+  border-color: rgba(255, 90, 31, 0.45);
+  background: var(--signal-orange-soft);
 }
 
 .board-step.is-error {
-  color: #f49b94;
-  border-color: rgba(229, 89, 79, 0.4);
+  color: #ff9c96;
+  border-color: rgba(255, 69, 58, 0.45);
   background: var(--danger-soft);
 }
 
 .board-section {
   display: grid;
-  gap: 0.45rem;
-  padding-top: 0.72rem;
-  border-top: 1px solid var(--line);
+  gap: 0.42rem;
+  padding-top: 0.68rem;
+  border-top: 1px dashed var(--line);
 }
 
 .board-section h3 {
   margin: 0;
   font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-soft);
+  letter-spacing: 0.09em;
+  color: var(--signal-orange);
 }
 
 .board-opinion {
-  border-top-color: rgba(201, 167, 255, 0.25);
+  border-top-color: rgba(255, 90, 31, 0.32);
 }
 
 .board-round {
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
+  padding: 0.7rem;
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--bg-well);
   display: grid;
-  gap: 0.55rem;
+  gap: 0.52rem;
 }
 
 .board-round-head {
   margin: 0;
   font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--board-accent);
+  letter-spacing: 0.09em;
+  color: var(--gold);
 }
 
-/* Research Queries, Trails, Pages, Overlap, Who Saw What */
 .board-queries {
   margin: 0;
   padding-left: 1.25rem;
   display: grid;
-  gap: 0.48rem;
+  gap: 0.45rem;
 }
 
 .board-query {
   font-family: var(--font-mono), monospace;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--ink);
   display: block;
 }
 
 .board-query-edit {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.38rem;
 }
 
 .board-query-edit input {
   flex: 1 1 auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-node);
-  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-well);
+  padding: 0.28rem 0.5rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
 .board-why {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--ink-soft);
 }
 
@@ -719,26 +936,26 @@
   display: inline-block;
   margin-left: 0.35rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.64rem;
-  padding: 0.08rem 0.38rem;
-  border-radius: 4px;
-  border: 1px solid rgba(122, 167, 255, 0.32);
+  font-size: 0.6rem;
+  padding: 0.06rem 0.34rem;
+  border-radius: 2px;
+  border: 1px solid rgba(92, 179, 255, 0.38);
   background: var(--eval-soft);
-  color: var(--accent-strong);
+  color: var(--eval-accent);
 }
 
 .board-trail {
   display: grid;
-  gap: 0.72rem;
+  gap: 0.68rem;
 }
 
 .board-trail-query {
   display: grid;
-  gap: 0.35rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--radius-sm);
+  gap: 0.32rem;
+  padding: 0.62rem 0.72rem;
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--bg-well);
 }
 
 .board-hits {
@@ -746,43 +963,40 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.45rem;
+  gap: 0.42rem;
 }
 
 .board-hits li {
   display: grid;
-  gap: 0.16rem;
-  font-size: 0.8rem;
+  gap: 0.14rem;
+  font-size: 0.78rem;
 }
 
 .board-hit-head {
   display: flex;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: 0.38rem;
 }
 
 .board-hit-head a {
-  color: var(--accent-strong);
-  text-decoration: none;
-}
-
-.board-hit-head a:hover {
+  color: var(--ink);
   text-decoration: underline;
+  text-decoration-color: rgba(255, 90, 31, 0.5);
 }
 
 .board-source-id {
   font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
-  padding: 0.06rem 0.34rem;
-  border-radius: 4px;
-  background: var(--board-soft);
-  color: var(--board-accent);
-  border: 1px solid rgba(201, 167, 255, 0.3);
+  font-size: 0.62rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 2px;
+  background: var(--signal-orange-soft);
+  color: var(--signal-orange);
+  border: 1px solid rgba(255, 90, 31, 0.35);
 }
 
 .board-hit-url {
   font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   color: var(--ink-faint);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -791,20 +1005,21 @@
 
 .board-page {
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  padding: 0.45rem 0.65rem;
+  border-radius: 2px;
+  background: var(--bg-well);
+  padding: 0.42rem 0.62rem;
 }
 
 .board-page summary {
   cursor: pointer;
-  font-size: 0.78rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
   color: var(--ink-soft);
 }
 
 .board-page pre {
-  margin: 0.5rem 0 0;
-  font-size: 0.74rem;
+  margin: 0.48rem 0 0;
+  font-size: 0.73rem;
   line-height: 1.5;
   white-space: pre-wrap;
   max-height: 18rem;
@@ -813,18 +1028,14 @@
 }
 
 .board-saw {
-  margin: 0.35rem 0 0;
+  margin: 0.3rem 0 0;
   font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   color: var(--ink-faint);
 }
 
 .board-dossier,
-.board-dossiers {
-  display: grid;
-  gap: 0.5rem;
-}
-
+.board-dossiers,
 .board-points,
 .board-lessons {
   display: grid;
@@ -832,37 +1043,37 @@
 }
 
 .board-lesson {
-  padding: 0.55rem 0.7rem;
-  border-radius: var(--radius-sm);
+  padding: 0.52rem 0.68rem;
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--bg-well);
   display: grid;
-  gap: 0.35rem;
+  gap: 0.32rem;
 }
 
 .board-generalist-research {
-  margin-top: 0.55rem;
+  margin-top: 0.5rem;
   display: grid;
-  gap: 0.65rem;
+  gap: 0.6rem;
 }
 
 .board-overlap-figure {
   margin: 0;
   display: flex;
   align-items: baseline;
-  gap: 0.75rem;
+  gap: 0.7rem;
   flex-wrap: wrap;
 }
 
 .board-overlap-figure strong {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.9rem;
-  font-weight: 500;
-  color: var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--phosphor);
 }
 
 .board-overlap-figure span {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--ink-soft);
 }
 
@@ -870,74 +1081,95 @@
   margin: 0;
   padding-left: 1.15rem;
   display: grid;
-  gap: 0.3rem;
-  font-size: 0.82rem;
+  gap: 0.28rem;
+  font-size: 0.8rem;
 }
 
 .board-shared a {
-  color: var(--accent-strong);
-  text-decoration: none;
+  color: var(--ink);
 }
 
 .board-who table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 0.6rem;
-  font-size: 0.8rem;
+  margin-top: 0.55rem;
+  font-size: 0.78rem;
 }
 
 .board-who th,
 .board-who td {
   text-align: left;
-  padding: 0.45rem 0.55rem;
+  padding: 0.42rem 0.52rem;
   border-top: 1px solid var(--line);
   vertical-align: top;
 }
 
 .board-who th {
   font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-faint);
 }
 
-/* ── Decisions Workspace & Decision Card ── */
+/* ── Decisions & Members ── */
 .board-decision {
-  border-color: rgba(230, 200, 92, 0.34);
-  background: linear-gradient(180deg, rgba(230, 200, 92, 0.05) 0%, var(--bg-elevated) 100%);
+  border-color: var(--gold);
 }
 
 .board-status {
   font-family: var(--font-mono), monospace;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  padding: 0.16rem 0.48rem;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  letter-spacing: 0.08em;
+  padding: 0.14rem 0.44rem;
+  border-radius: 2px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-well);
   color: var(--ink-soft);
 }
 
 .board-status.is-decided,
 .board-status.is-reviewed {
-  color: var(--ok);
-  border-color: rgba(47, 214, 123, 0.35);
-  background: var(--ok-soft);
+  color: var(--phosphor);
+  border-color: rgba(0, 230, 118, 0.38);
+  background: var(--phosphor-soft);
 }
 
 .board-status.is-open,
 .board-status.is-undecided {
-  color: var(--warn);
-  border-color: rgba(217, 155, 56, 0.35);
-  background: var(--warn-soft);
+  color: var(--gold);
+  border-color: rgba(245, 197, 66, 0.42);
+  background: var(--gold-soft);
 }
 
 .board-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.32rem;
+  gap: 0.3rem;
+}
+
+.board-tab {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg-well);
+  color: var(--ink-soft);
+  padding: 0.26rem 0.58rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.board-tab.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0b0c0e;
+  font-weight: 600;
 }
 
 .board-loose {
@@ -945,19 +1177,19 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.4rem;
+  gap: 0.38rem;
 }
 
 .board-loose li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(217, 155, 56, 0.3);
-  background: var(--warn-soft);
-  font-size: 0.84rem;
+  gap: 0.7rem;
+  padding: 0.52rem 0.72rem;
+  border-radius: 2px;
+  border: 1px solid rgba(245, 197, 66, 0.38);
+  background: var(--gold-soft);
+  font-size: 0.82rem;
 }
 
 .board-loose a {
@@ -968,8 +1200,8 @@
 
 .board-loose span {
   font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
-  color: var(--warn);
+  font-size: 0.68rem;
+  color: var(--gold);
 }
 
 .board-decision-list {
@@ -977,16 +1209,16 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.65rem;
+  gap: 0.6rem;
 }
 
 .board-decision-row {
-  padding: 0.85rem 1rem;
-  border-radius: var(--radius-sm);
+  padding: 0.8rem 0.95rem;
+  border-radius: 2px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--bg-well);
   display: grid;
-  gap: 0.38rem;
+  gap: 0.35rem;
 }
 
 .board-decision-row-head {
@@ -1000,17 +1232,17 @@
   margin: 0.25rem 0 0;
   display: grid;
   grid-template-columns: 9.5rem minmax(0, 1fr);
-  gap: 0.28rem 0.75rem;
-  font-size: 0.82rem;
+  gap: 0.26rem 0.7rem;
+  font-size: 0.8rem;
 }
 
 .board-decision-facts dt {
   font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   color: var(--ink-faint);
-  padding-top: 0.14rem;
+  padding-top: 0.12rem;
 }
 
 .board-decision-facts dd {
@@ -1018,82 +1250,75 @@
   color: var(--ink-soft);
 }
 
-/* ── Members Workspace ── */
 .board-members {
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
+  grid-template-columns: 272px minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
 
 .board-member-list {
   display: grid;
-  gap: 0.42rem;
+  gap: 0.4rem;
 }
 
 .board-member-item {
   text-align: left;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
   background: var(--bg-elevated);
-  padding: 0.72rem 0.82rem;
+  padding: 0.68rem 0.8rem;
   display: grid;
-  gap: 0.2rem;
+  gap: 0.18rem;
   cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-
-.board-member-item:hover {
-  border-color: var(--line-strong);
-  background: var(--bg-node);
 }
 
 .board-member-item.is-active {
-  border-color: rgba(201, 167, 255, 0.5);
-  background: rgba(201, 167, 255, 0.08);
+  border-color: var(--signal-orange);
+  background: #1d1614;
 }
 
 .board-member-editor {
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--bg-elevated);
-  padding: 1.15rem 1.25rem;
+  padding: 1.05rem 1.15rem;
   display: grid;
-  gap: 0.65rem;
+  gap: 0.62rem;
 }
 
 .board-editor-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.7rem;
   flex-wrap: wrap;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--line);
 }
 
 .board-files {
-  margin-top: 0.65rem;
-  padding-top: 0.85rem;
+  margin-top: 0.6rem;
+  padding-top: 0.8rem;
   border-top: 1px solid var(--line);
   display: grid;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .board-files-head h2 {
-  margin: 0 0 0.2rem;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.08rem;
-  font-weight: 500;
+  margin: 0 0 0.18rem;
+  font-family: var(--font-tech), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .board-file {
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  padding: 0.55rem 0.75rem;
+  border-radius: 2px;
+  background: var(--bg-well);
+  padding: 0.5rem 0.7rem;
   display: grid;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .board-file summary {
@@ -1106,47 +1331,49 @@
 
 .board-file-name {
   font-family: var(--font-mono), monospace;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: var(--ink);
 }
 
 .board-file-add {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.42rem;
 }
 
 .board-file-add input {
   flex: 1 1 auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-node);
-  padding: 0.36rem 0.6rem;
-  font-size: 0.82rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-well);
+  padding: 0.34rem 0.58rem;
+  font-size: 0.8rem;
 }
 
-/* Interview & Probe helpers */
 .board-interview {
-  border: 1px solid rgba(201, 167, 255, 0.32);
+  border: 1px solid var(--signal-orange);
   border-radius: var(--radius);
   background: var(--bg-elevated);
-  padding: 1rem 1.15rem;
+  padding: 0.95rem 1.1rem;
   display: grid;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
 .board-interview-log,
 .board-interview-draft,
 .board-probe {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
-@media (max-width: 860px) {
-  .board-intake-pair,
+@media (max-width: 960px) {
+  .board-console-grid,
   .board-memos.is-pair,
   .board-members,
   .board-field-row {
     grid-template-columns: 1fr;
+  }
+  .board-param-strip {
+    grid-template-columns: repeat(2, 1fr);
   }
   .board-decision-facts {
     grid-template-columns: 1fr;

@@ -18,16 +18,16 @@ export function TalkBar() {
         }}
       >
         <label className="talk-label" htmlFor="talk-input">
-          Talk
+          PATCH &gt;
         </label>
         <input
           id="talk-input"
           value={talkDraft}
           onChange={(e) => setTalkDraft(e.target.value)}
-          placeholder='Edit graph in plain English — e.g. “add a critic before Judge”'
+          placeholder='Edit topology in plain English — e.g. "add a critic before Judge"'
         />
-        <button type="submit" className="btn btn-sm btn-accent">
-          Apply
+        <button type="submit" className="btn btn-sm">
+          APPLY
         </button>
       </form>
       {lastTalkMutation ? (

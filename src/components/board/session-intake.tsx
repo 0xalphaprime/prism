@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { boardApi, errorText } from "@/components/board/board-api";
 import { ModelSelect } from "@/components/board/model-select";
 import { DEFAULT_LIMITS, MAX_LIMITS } from "@/lib/board/research";
@@ -36,9 +36,9 @@ export function saveBoardModel(model: string) {
 }
 
 export const SPEED_LABEL: Record<SessionSpeed, string> = {
-  fast: "Fast",
-  standard: "Standard",
-  deep: "Deep",
+  fast: "FAST",
+  standard: "STD",
+  deep: "DEEP",
 };
 
 export function SessionList({
@@ -62,8 +62,8 @@ export function SessionList({
               {s.kind === "board"
                 ? ` · ${SPEED_LABEL[s.speed ?? "standard"]}`
                 : ""}
-              {s.finished ? " · finished" : " · in progress"}
-              {s.sensitive ? " · sensitive" : ""}
+              {s.finished ? " · FINISHED" : " · IN PROGRESS"}
+              {s.sensitive ? " · SENSITIVE" : ""}
             </span>
           </Link>
         </li>
@@ -72,8 +72,14 @@ export function SessionList({
   );
 }
 
-/** The form that starts a research trial (`trial`) or a full board session (`board`). */
-export function SessionIntake({ kind }: { kind: SessionKind }) {
+/** The hardware intake console that starts a research trial (`trial`) or a full board session (`board`). */
+export function SessionIntake({
+  kind,
+  rightSlot,
+}: {
+  kind: SessionKind;
+  rightSlot?: ReactNode;
+}) {
   const router = useRouter();
   const board = kind === "board";
   const [members, setMembers] = useState<MemberSummary[] | null>(null);
@@ -167,289 +173,332 @@ export function SessionIntake({ kind }: { kind: SessionKind }) {
   const tooMany = fast && picked.length > 2;
   const ready = question.trim() && picked.length > 0 && model && !tooMany;
   const activeExtras = [
-    premortem ? "premortem" : null,
-    crossExam && picked.length > 1 ? "cross-exam" : null,
-    generalist ? "generalist" : null,
-    sensitive ? "sensitive" : approve ? "approve searches" : null,
+    premortem ? "PREMORTEM" : null,
+    crossExam && picked.length > 1 ? "CROSS-EXAM" : null,
+    generalist ? "GENERALIST" : null,
+    sensitive ? "SENSITIVE" : approve ? "APPROVE" : null,
   ].filter(Boolean);
 
   const rulesSummary = [
     model ? modelLabel(model) : null,
-    fast ? "no search" : `${searches} searches × ${pages} pages`,
+    fast ? "NO SEARCH" : `${searches}×${pages} BUDGET`,
     ...activeExtras,
   ]
     .filter(Boolean)
     .join(" · ");
 
-  return (
-    <div className="board-card">
-      <h2>{board ? "Bring a decision" : "New research trial"}</h2>
-      {error ? (
-        <p className="board-error" role="alert">
-          {error}
-        </p>
-      ) : null}
+  const inputDeck = (
+    <div className="hw-panel">
+      <div className="hw-panel-bar">
+        <span>
+          <span className="hw-led is-orange" aria-hidden />{" "}
+          {board ? "INPUT DECK // NEW DELIBERATION" : "RESEARCH DESK // NEW TRIAL"}
+        </span>
+        <span>
+          {picked.length} SEAT{picked.length === 1 ? "" : "S"} ACTIVE
+        </span>
+      </div>
 
-      <div className="board-intake-pair">
+      <div className="hw-panel-body">
+        {error ? (
+          <p className="board-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+
         <label className="field">
-          <span>{board ? "The decision" : "Question"}</span>
+          <span>01 // {board ? "DECISION PROMPT" : "RESEARCH QUESTION"}</span>
           <textarea
-            className="board-textarea board-textarea-short"
+            className="board-prompt-textarea"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={
               board
-                ? "What are you deciding? Name the options if you know them."
-                : "What do you want looked into?"
+                ? "What are you deciding? Name the concrete options, constraints, and timeline."
+                : "What question should the research desk investigate?"
             }
           />
         </label>
 
         <label className="field">
-          <span>Shared material{board ? "" : " (optional)"}</span>
+          <span>
+            02 // SHARED DOSSIER ({material.length.toLocaleString()} CHARS · IDENTICAL
+            ACROSS SEATS)
+          </span>
           <textarea
-            className="board-textarea"
+            className="board-dossier-textarea"
             value={material}
             onChange={(e) => setMaterial(e.target.value)}
-            placeholder="Paste what every member reads. Stays on this machine; only search queries go out."
+            placeholder="Paste facts, numbers, memos, or tradeoffs. Stays on this machine; only search queries go out."
           />
-          <small className="field-hint">
-            {material.length.toLocaleString()} characters · read identically by
-            every member.
-          </small>
         </label>
-      </div>
 
-      {board ? (
-        <div className="field">
-          <span>Speed</span>
-          <div className="board-picks">
-            <label
-              className={`board-pick${speed === "standard" ? " is-on" : ""}`}
-            >
-              <input
-                type="radio"
-                name="speed"
-                checked={speed === "standard"}
-                onChange={() => setSpeed("standard")}
-              />
-              <span>
-                <strong>Standard</strong>
-                <em>Research, independent opinions, then Chair&apos;s memo.</em>
-              </span>
-            </label>
-            <label className={`board-pick${speed === "fast" ? " is-on" : ""}`}>
-              <input
-                type="radio"
-                name="speed"
-                checked={speed === "fast"}
-                onChange={() => setSpeed("fast")}
-              />
-              <span>
-                <strong>Fast</strong>
-                <em>No web search. 1–2 members from the material alone.</em>
-              </span>
-            </label>
-            <label className={`board-pick${speed === "deep" ? " is-on" : ""}`}>
-              <input
-                type="radio"
-                name="speed"
-                checked={speed === "deep"}
-                onChange={() => setSpeed("deep")}
-              />
-              <span>
-                <strong>Deep</strong>
-                <em>Second research round targeting disagreements (~2× cost).</em>
-              </span>
-            </label>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="field">
-        <span>Members</span>
-        <div className="board-picks">
-          {members?.map((m) => (
-            <label
-              key={m.slug}
-              className={`board-pick${picked.includes(m.slug) ? " is-on" : ""}`}
-            >
-              <input
-                type="checkbox"
-                checked={picked.includes(m.slug)}
-                onChange={() => toggle(m.slug)}
-              />
-              <span>
-                <strong>{m.name}</strong>
-                <em>{m.title}</em>
-              </span>
-            </label>
-          ))}
-        </div>
-        {members?.length === 0 ? (
-          <small className="field-hint">
-            No members yet. <Link href="/board/members">Create one</Link>.
-          </small>
-        ) : null}
-        {tooMany ? (
-          <small className="field-hint board-flag">
-            Fast takes one or two members. Untick some, or choose Standard.
-          </small>
-        ) : null}
-      </div>
-
-      <details className="board-rules-drawer">
-        <summary>
-          <span>Session rules</span>
-          <span className="board-rules-summary-meta">{rulesSummary}</span>
-        </summary>
-        <div className="board-rules-body">
-          <div className="board-field-grid">
-            <label className="field">
-              <span>Model</span>
-              <ModelSelect value={model} onChange={setModel} />
-            </label>
-            {fast ? null : (
-              <>
-                <label className="field">
-                  <span>Searches per member</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={MAX_LIMITS.searches}
-                    value={searches}
-                    onChange={(e) => setSearches(Number(e.target.value))}
-                  />
-                </label>
-                <label className="field">
-                  <span>Pages read per search</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={MAX_LIMITS.pagesPerSearch}
-                    value={pages}
-                    onChange={(e) => setPages(Number(e.target.value))}
-                  />
-                </label>
-              </>
-            )}
-          </div>
-
+        {/* Inline 4-Box Hardware Parameter Strip */}
+        <div className="board-param-strip">
           {board ? (
-            <div className="board-rounds-pick" data-section="rounds">
-              <p className="board-member-meta">Extra rounds</p>
-              <label className="field-checkbox">
-                <input
-                  type="checkbox"
-                  checked={premortem}
-                  onChange={(e) => setPremortem(e.target.checked)}
-                />
-                <span>
-                  Premortem: each member assumes their advice failed and
-                  explains why
-                </span>
-              </label>
-              <label className="field-checkbox">
-                <input
-                  type="checkbox"
-                  checked={crossExam && picked.length > 1}
-                  disabled={picked.length < 2}
-                  onChange={(e) => setCrossExam(e.target.checked)}
-                />
-                <span>
-                  Cross-examination: members read and answer each other&apos;s
-                  opinions
-                </span>
-              </label>
-              <label className="field-checkbox">
-                <input
-                  type="checkbox"
-                  checked={generalist}
-                  onChange={(e) => setGeneralist(e.target.checked)}
-                />
-                <span>
-                  Also run a single generalist with the combined search budget
-                  to compare
-                </span>
-              </label>
+            <div className="board-pbox">
+              <span className="board-pbox-k">SPEED MODE</span>
+              <div className="board-speed-seg" role="group" aria-label="Session speed">
+                {(["fast", "standard", "deep"] as SessionSpeed[]).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={`board-speed-btn${speed === s ? " is-on" : ""}`}
+                    onClick={() => setSpeed(s)}
+                  >
+                    {SPEED_LABEL[s]}
+                  </button>
+                ))}
+              </div>
             </div>
-          ) : null}
-
-          {fast ? null : (
-            <div className="board-rounds-pick">
-              <p className="board-member-meta">Privacy &amp; search control</p>
-              <label className="field-checkbox">
-                <input
-                  type="checkbox"
-                  checked={approve || sensitive}
-                  disabled={sensitive}
-                  onChange={(e) => setApprove(e.target.checked)}
-                />
-                <span>Show me the searches before they run</span>
-              </label>
-              <label className="field-checkbox">
-                <input
-                  type="checkbox"
-                  checked={sensitive}
-                  onChange={(e) => setSensitive(e.target.checked)}
-                />
-                <span>
-                  Sensitive material (all searches wait for approval)
-                </span>
-              </label>
-              <p className="field-hint">
-                Searches repeating names or figures from your material are
-                always held for approval.
-              </p>
+          ) : (
+            <div className="board-pbox">
+              <span className="board-pbox-k">MODE</span>
+              <span className="board-pbox-v">TRIAL</span>
             </div>
           )}
 
-          {board && picked.length ? (
-            <details className="board-page board-dossiers" data-section="dossiers">
-              <summary>
-                Private dossiers (optional)
-                {Object.entries(dossiers).some(
-                  ([slug, text]) => picked.includes(slug) && text.trim(),
-                )
-                  ? " · in use"
-                  : ""}
-              </summary>
-              <p className="sheet-help">
-                Give one member private material the others do not see. The
-                generalist receives every dossier.
-              </p>
-              {members
-                ?.filter((m) => picked.includes(m.slug))
-                .map((m) => (
-                  <label key={m.slug} className="field">
-                    <span>For {m.name} only</span>
-                    <textarea
-                      className="board-textarea board-textarea-short"
-                      value={dossiers[m.slug] ?? ""}
-                      onChange={(e) =>
-                        setDossiers((all) => ({
-                          ...all,
-                          [m.slug]: e.target.value,
-                        }))
-                      }
+          <div className="board-pbox">
+            <span className="board-pbox-k">SEARCH BUDGET</span>
+            <span className="board-pbox-v">
+              {fast ? "OFF (LOCAL)" : `${searches}×${pages} PAGES`}
+            </span>
+          </div>
+
+          <div className="board-pbox">
+            <span className="board-pbox-k">PRIVACY GATE</span>
+            <span className="board-pbox-v is-green">
+              {sensitive ? "HOLD ALL" : approve ? "REVIEW" : "AUTO-HOLD"}
+            </span>
+          </div>
+
+          <div className="board-pbox">
+            <span className="board-pbox-k">EXTRA ROUNDS</span>
+            <span className="board-pbox-v">
+              {activeExtras.length ? activeExtras.slice(0, 2).join(" + ") : "STANDARD"}
+            </span>
+          </div>
+        </div>
+
+        {tooMany ? (
+          <small className="field-hint board-flag">
+            FAST mode runs 1–2 seats from local material only. Click seats above to disarm or switch
+            to STD.
+          </small>
+        ) : null}
+
+        <details className="board-rules-drawer">
+          <summary>
+            <span>MODEL, BUDGET, ROUNDS &amp; PRIVATE DOSSIERS</span>
+            <span className="board-rules-summary-meta">{rulesSummary}</span>
+          </summary>
+          <div className="board-rules-body">
+            <div className="board-field-grid">
+              <label className="field">
+                <span>Session Model</span>
+                <ModelSelect value={model} onChange={setModel} />
+              </label>
+              {fast ? null : (
+                <>
+                  <label className="field">
+                    <span>Searches / Seat</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={MAX_LIMITS.searches}
+                      value={searches}
+                      onChange={(e) => setSearches(Number(e.target.value))}
                     />
                   </label>
-                ))}
-            </details>
-          ) : null}
-        </div>
-      </details>
+                  <label className="field">
+                    <span>Pages / Search</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={MAX_LIMITS.pagesPerSearch}
+                      value={pages}
+                      onChange={(e) => setPages(Number(e.target.value))}
+                    />
+                  </label>
+                </>
+              )}
+            </div>
 
-      <div className="board-actions">
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={!ready || busy}
-          onClick={start}
-        >
-          {busy ? "Starting…" : board ? "Convene the board" : "Start research"}
-        </button>
+            {board ? (
+              <div className="board-rounds-pick" data-section="rounds">
+                <p className="board-member-meta">EXTRA ROUNDS</p>
+                <label className="field-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={premortem}
+                    onChange={(e) => setPremortem(e.target.checked)}
+                  />
+                  <span>
+                    Premortem: each member assumes their advice failed and explains why
+                  </span>
+                </label>
+                <label className="field-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={crossExam && picked.length > 1}
+                    disabled={picked.length < 2}
+                    onChange={(e) => setCrossExam(e.target.checked)}
+                  />
+                  <span>
+                    Cross-examination: members read and answer each other&apos;s opinions
+                  </span>
+                </label>
+                <label className="field-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={generalist}
+                    onChange={(e) => setGeneralist(e.target.checked)}
+                  />
+                  <span>
+                    Also run a single generalist with the combined search budget to compare
+                  </span>
+                </label>
+              </div>
+            ) : null}
+
+            {fast ? null : (
+              <div className="board-rounds-pick">
+                <p className="board-member-meta">PRIVACY &amp; SEARCH CONTROL</p>
+                <label className="field-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={approve || sensitive}
+                    disabled={sensitive}
+                    onChange={(e) => setApprove(e.target.checked)}
+                  />
+                  <span>Show me the searches before they run</span>
+                </label>
+                <label className="field-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={sensitive}
+                    onChange={(e) => setSensitive(e.target.checked)}
+                  />
+                  <span>Sensitive material (all searches wait for approval)</span>
+                </label>
+                <p className="field-hint">
+                  Searches repeating names or figures from your material are always held for
+                  approval.
+                </p>
+              </div>
+            )}
+
+            {board && picked.length ? (
+              <details className="board-page board-dossiers" data-section="dossiers">
+                <summary>
+                  Private dossiers (optional)
+                  {Object.entries(dossiers).some(
+                    ([slug, text]) => picked.includes(slug) && text.trim(),
+                  )
+                    ? " · IN USE"
+                    : ""}
+                </summary>
+                <p className="sheet-help">
+                  Give one member private material the others do not see. The generalist receives
+                  every dossier.
+                </p>
+                {members
+                  ?.filter((m) => picked.includes(m.slug))
+                  .map((m) => (
+                    <label key={m.slug} className="field">
+                      <span>For {m.name} only</span>
+                      <textarea
+                        className="board-textarea board-textarea-short"
+                        value={dossiers[m.slug] ?? ""}
+                        onChange={(e) =>
+                          setDossiers((all) => ({
+                            ...all,
+                            [m.slug]: e.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                  ))}
+              </details>
+            ) : null}
+          </div>
+        </details>
+
+        <div className="board-trigger-bar">
+          <span className="board-member-meta">
+            {model ? `MODEL // ${modelLabel(model)}` : "SELECT MODEL"} · ISOLATED OPINIONS → CHAIR
+            MEMO
+          </span>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!ready || busy}
+            onClick={start}
+          >
+            {busy
+              ? "CONVENING…"
+              : board
+                ? "▶ CONVENE BOARD"
+                : "▶ START RESEARCH"}
+          </button>
+        </div>
       </div>
     </div>
+  );
+
+  return (
+    <>
+      {/* Top 4-Channel Interactive Seat Matrix */}
+      <div className="board-seat-matrix" role="group" aria-label="Board seats">
+        {members?.map((m, idx) => {
+          const isOn = picked.includes(m.slug);
+          const kb = ((m.profileChars + m.directivesChars) / 1024).toFixed(1);
+          return (
+            <button
+              key={m.slug}
+              type="button"
+              className={`board-bay${isOn ? " is-on" : ""}`}
+              onClick={() => toggle(m.slug)}
+              aria-pressed={isOn}
+              title={`Toggle ${m.name} (${isOn ? "active" : "bypassed"})`}
+            >
+              <div className="board-bay-top">
+                <span>SEAT-0{idx + 1}</span>
+                <span>
+                  <span className={`hw-led ${isOn ? "is-green" : "is-dim"}`} aria-hidden />{" "}
+                  {isOn ? "ON" : "OFF"}
+                </span>
+              </div>
+              <div className="board-bay-body">
+                <div className="board-bay-name">{m.name}</div>
+                <div className="board-bay-desc">{m.title}</div>
+                <div className="board-bay-meta">
+                  <span>
+                    PROFILE {kb}KB · {m.fileCount} FILE{m.fileCount === 1 ? "" : "S"}
+                  </span>
+                  <span>{m.model ? modelLabel(m.model) : "DEFAULT"}</span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+        {members?.length === 0 ? (
+          <div className="board-card">
+            <p className="sheet-help">
+              No board seats configured yet. <Link href="/board/members">Create a seat</Link>.
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      {rightSlot ? (
+        <div className="board-console-grid">
+          {inputDeck}
+          {rightSlot}
+        </div>
+      ) : (
+        inputDeck
+      )}
+    </>
   );
 }

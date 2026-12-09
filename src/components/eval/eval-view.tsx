@@ -73,6 +73,41 @@ function findItem(
     ?.items.find((row) => row.id === itemId);
 }
 
+/** Mini PCB topology schematic for each architecture card */
+function TopologyGlyph({ id, active }: { id: string; active: boolean }) {
+  const stroke = active ? "#ff5a1f" : "#626874";
+  const node = active ? "#00e676" : "#8f96a3";
+  if (/single|solo|baseline/i.test(id)) {
+    return (
+      <svg className="eval-topo-svg" viewBox="0 0 44 28" aria-hidden>
+        <line x1="8" y1="14" x2="36" y2="14" stroke={stroke} strokeWidth="1.5" />
+        <rect x="4" y="10" width="8" height="8" rx="1" fill="#16181b" stroke={node} />
+        <rect x="32" y="10" width="8" height="8" rx="1" fill="#16181b" stroke={stroke} />
+      </svg>
+    );
+  }
+  if (/critic|debate|loop/i.test(id)) {
+    return (
+      <svg className="eval-topo-svg" viewBox="0 0 44 28" aria-hidden>
+        <path d="M8 9 H36 M36 19 H8" stroke={stroke} strokeWidth="1.3" fill="none" />
+        <rect x="4" y="5" width="9" height="7" rx="1" fill="#16181b" stroke={node} />
+        <rect x="31" y="5" width="9" height="7" rx="1" fill="#16181b" stroke={stroke} />
+        <rect x="17" y="16" width="10" height="7" rx="1" fill="#16181b" stroke="#f5c542" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="eval-topo-svg" viewBox="0 0 44 28" aria-hidden>
+      <path d="M9 14 L18 6 M9 14 L18 14 M9 14 L18 22 M26 6 L35 14 M26 14 L35 14 M26 22 L35 14" stroke={stroke} strokeWidth="1.2" fill="none" />
+      <rect x="3" y="10" width="6" height="8" rx="1" fill="#16181b" stroke="#eceae4" />
+      <rect x="18" y="3" width="8" height="5" rx="1" fill="#16181b" stroke={node} />
+      <rect x="18" y="11.5" width="8" height="5" rx="1" fill="#16181b" stroke={node} />
+      <rect x="18" y="20" width="8" height="5" rx="1" fill="#16181b" stroke={node} />
+      <rect x="35" y="10" width="6" height="8" rx="1" fill="#16181b" stroke={stroke} />
+    </svg>
+  );
+}
+
 export function EvalView() {
   const router = useRouter();
   const createFromTemplate = useGraphStore((s) => s.createFromTemplate);
@@ -94,7 +129,6 @@ export function EvalView() {
   const [pendingItemIds, setPendingItemIds] = useState<string[]>([]);
   const [peekItemId, setPeekItemId] = useState<string | null>(null);
   const [dropActive, setDropActive] = useState(false);
-  const [setupOpen, setSetupOpen] = useState(true);
   const pauseRef = useRef(false);
   const exportRef = useRef<HTMLDetailsElement>(null);
 
@@ -145,7 +179,6 @@ export function EvalView() {
         if (!cancelled && body.experiment) {
           setExperiment(body.experiment);
           setProgress(body.progress ?? null);
-          setSetupOpen(false);
         }
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : String(err));
@@ -226,7 +259,7 @@ export function EvalView() {
       const data = await postItem({ diskId });
       await refreshCatalog();
       setImportNote(
-        `Queued ${data.item?.id ?? diskId}. Create experiment to run it.`,
+        `Queued ${data.item?.id ?? diskId}. Press CREATE EXPERIMENT to run.`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -257,7 +290,7 @@ export function EvalView() {
       await refreshCatalog();
       setImportText("");
       setImportNote(
-        `Imported ${data.item?.id ?? "item"}. Create experiment to run it.`,
+        `Imported ${data.item?.id ?? "item"}. Press CREATE EXPERIMENT to run.`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -301,7 +334,7 @@ export function EvalView() {
   const create = async () => {
     if (!pendingItemIds.length) {
       setError(
-        "Import a signed JSON first — this run is only the cards you upload.",
+        "Queue a signed disk card or import JSON first — this run uses only queued cards.",
       );
       return;
     }
@@ -333,7 +366,6 @@ export function EvalView() {
       setPeekItemId(null);
       setExperiment(data.experiment);
       setProgress(data.progress ?? null);
-      setSetupOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -396,22 +428,21 @@ export function EvalView() {
     setPeekItemId(null);
     setError(null);
     setImportNote(null);
-    setSetupOpen(true);
   };
 
   const progressText = progress
-    ? `${itemId ? `${itemId} · ` : ""}${progress.done}/${progress.total} cells${progress.errors ? ` · ${progress.errors} err` : ""}${experiment ? ` · ${experiment.status}` : ""}`
-    : null;
+    ? `${itemId ? `${itemId} · ` : ""}${progress.done}/${progress.total} CELLS${progress.errors ? ` · ${progress.errors} ERR` : ""}${experiment ? ` · ${experiment.status.toUpperCase()}` : ""}`
+    : `${archs.length} ARCHS ARMED · ${pendingItemIds.length} QUEUED`;
 
   return (
     <div className="page-workspace eval-workspace">
       <header className="page-workspace-header">
         <div>
-          <p className="sheet-kicker">Eval harness</p>
-          <h1>Compare architectures side by side</h1>
+          <p className="sheet-kicker">EVAL BENCH // COMPARATOR</p>
+          <h1>Calibrated Architecture Benchmark</h1>
           <p className="sheet-help">
-            Queue signed evaluation cards, run across architectures, and compare
-            first-pass vs. revised lift.
+            Arm graph topologies on the left rack, queue signed evaluation cards, and measure
+            first-pass vs. revised lift side by side.
           </p>
         </div>
         <div className="eval-header-actions">
@@ -421,7 +452,7 @@ export function EvalView() {
               className="btn btn-primary"
               onClick={() => void runAll()}
             >
-              Run experiment
+              ▶ RUN EXPERIMENT
             </button>
           ) : null}
           {running ? (
@@ -432,12 +463,12 @@ export function EvalView() {
                 pauseRef.current = true;
               }}
             >
-              Pause after cell
+              ❚❚ PAUSE AFTER CELL
             </button>
           ) : null}
           {focused ? (
             <details ref={exportRef} className="trace-export">
-              <summary className="btn">Export</summary>
+              <summary className="btn">EXPORT</summary>
               <div className="trace-export-menu">
                 <CopyButton label="Copy report" text={report} />
                 <button
@@ -515,44 +546,30 @@ export function EvalView() {
               onClick={newQueue}
               disabled={running}
             >
-              New queue
+              NEW QUEUE
             </button>
           ) : null}
           <Link href="/eval/history" className="btn">
-            History
+            HISTORY ↗
           </Link>
         </div>
       </header>
 
       {error ? <p className="eval-error">{error}</p> : null}
 
-      <details
-        className="eval-setup-drawer"
-        open={setupOpen}
-        onToggle={(e) =>
-          setSetupOpen((e.currentTarget as HTMLDetailsElement).open)
-        }
-      >
-        <summary>
-          <span className="eval-setup-summary-left">
-            <span>Queue &amp; experiment setup</span>
-            {progressText ? (
-              <span className="eval-pending">{progressText}</span>
-            ) : pendingItemIds.length ? (
-              <span className="eval-pending">
-                {pendingItemIds.length} queued
-              </span>
-            ) : null}
-          </span>
-          <span className="sheet-kicker">
-            {setupOpen ? "Collapse" : "Expand"}
-          </span>
-        </summary>
+      <div className="eval-studio">
+        {/* Left Calibrated Config Rack */}
+        <aside className="eval-rack">
+          <div className="hw-panel-bar">
+            <span>
+              <span className="hw-led is-orange" aria-hidden /> BENCH CONFIG
+            </span>
+            <span>{progressText}</span>
+          </div>
 
-        <div className="eval-setup-body">
-          <div className="eval-queue-row">
+          <div className="eval-rack-body">
             <label className="field">
-              <span>Eval set</span>
+              <span>Eval Set</span>
               <select
                 value={evalSetId}
                 onChange={(e) => setEvalSetId(e.target.value)}
@@ -564,188 +581,253 @@ export function EvalView() {
                 ))}
               </select>
             </label>
-            <label className="field">
-              <span>Reps</span>
-              <input
-                type="number"
-                min={1}
-                max={8}
-                value={reps}
-                onChange={(e) => setReps(Number(e.target.value) || 1)}
-              />
-            </label>
-            <label className="field">
-              <span>Student temperature</span>
-              <input
-                value={temperature}
-                onChange={(e) => setTemperature(e.target.value)}
-              />
-            </label>
-          </div>
 
-          <div className="field">
-            <span>Architectures</span>
-            <div className="eval-arch-picks">
-              {(catalog?.architectures ?? []).map((arch) => (
-                <label key={arch.id} className="eval-check" title={arch.description}>
-                  <input
-                    type="checkbox"
-                    checked={archs.includes(arch.id)}
-                    onChange={() => toggleArch(arch.id)}
-                  />
-                  <span>{arch.name}</span>
-                </label>
-              ))}
+            <div className="eval-queue-row">
+              <label className="field">
+                <span>Reps</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={8}
+                  value={reps}
+                  onChange={(e) => setReps(Number(e.target.value) || 1)}
+                />
+              </label>
+              <label className="field">
+                <span>Temp</span>
+                <input
+                  value={temperature}
+                  onChange={(e) => setTemperature(e.target.value)}
+                />
+              </label>
             </div>
-          </div>
 
-          <div
-            className={`eval-import${dropActive ? " is-drop" : ""}`}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDropActive(true);
-            }}
-            onDragLeave={() => setDropActive(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDropActive(false);
-              takeFiles(e.dataTransfer.files);
-            }}
-          >
-            {(catalog?.diskCards ?? []).length ? (
-              <div>
-                <p className="eval-import-kicker">
-                  Signed cards on disk — click to queue
-                </p>
-                <div className="eval-card-picks" style={{ marginTop: "0.4rem" }}>
-                  {(catalog?.diskCards ?? []).map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      className={
-                        pendingItemIds.includes(id)
-                          ? "btn btn-sm btn-accent"
-                          : "btn btn-sm"
-                      }
-                      disabled={busy}
-                      onClick={() => toggleDiskCard(id)}
+            <div className="field">
+              <span>Topology Patch Cards ({archs.length} armed)</span>
+              <div className="eval-topo-grid">
+                {(catalog?.architectures ?? []).map((arch) => {
+                  const on = archs.includes(arch.id);
+                  return (
+                    <label
+                      key={arch.id}
+                      className={`eval-topo-card${on ? " is-on" : ""}`}
+                      title={arch.description}
                     >
-                      {id}
-                    </button>
-                  ))}
-                </div>
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={() => toggleArch(arch.id)}
+                      />
+                      <span className="eval-topo-copy">
+                        <strong>{arch.name}</strong>
+                        <span>{arch.description}</span>
+                      </span>
+                      <TopologyGlyph id={arch.id} active={on} />
+                    </label>
+                  );
+                })}
               </div>
-            ) : null}
+            </div>
 
-            <div className="eval-upload">
-              <p className="eval-import-kicker">Upload or paste signed JSON</p>
-              <textarea
-                className="eval-import-input"
-                rows={3}
-                value={importText}
-                onChange={(e) => setImportText(e.target.value)}
-                placeholder="Drop .json files here, or paste a signed EvalItem."
-                disabled={busy}
-              />
-              <div className="eval-import-actions">
-                <label className="btn btn-sm eval-file-btn">
-                  Choose JSON files
-                  <input
-                    type="file"
-                    className="eval-file-native"
-                    accept=".json,application/json,text/plain"
-                    multiple
-                    disabled={busy}
-                    onChange={(e) => {
-                      const files = e.target.files;
-                      e.target.value = "";
-                      takeFiles(files);
-                    }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  disabled={busy || !importText.trim()}
-                  onClick={() => void importSigned()}
-                >
-                  Import pasted JSON
-                </button>
-                {pendingItemIds.length ? (
+            <div
+              className={`eval-import${dropActive ? " is-drop" : ""}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDropActive(true);
+              }}
+              onDragLeave={() => setDropActive(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDropActive(false);
+                takeFiles(e.dataTransfer.files);
+              }}
+            >
+              {(catalog?.diskCards ?? []).length ? (
+                <div>
+                  <p className="eval-import-kicker">
+                    SIGNED DISK CARDS — CLICK TO ARM
+                  </p>
+                  <div className="eval-card-picks" style={{ marginTop: "0.38rem" }}>
+                    {(catalog?.diskCards ?? []).map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={
+                          pendingItemIds.includes(id)
+                            ? "btn btn-sm btn-accent"
+                            : "btn btn-sm"
+                        }
+                        disabled={busy}
+                        onClick={() => toggleDiskCard(id)}
+                      >
+                        {id}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="eval-upload">
+                <p className="eval-import-kicker">DROP OR PASTE SIGNED JSON</p>
+                <textarea
+                  className="eval-import-input"
+                  rows={2}
+                  value={importText}
+                  onChange={(e) => setImportText(e.target.value)}
+                  placeholder="Drop .json files here, or paste EvalItem JSON."
+                  disabled={busy}
+                />
+                <div className="eval-import-actions">
+                  <label className="btn btn-sm eval-file-btn">
+                    LOAD JSON
+                    <input
+                      type="file"
+                      className="eval-file-native"
+                      accept=".json,application/json,text/plain"
+                      multiple
+                      disabled={busy}
+                      onChange={(e) => {
+                        const files = e.target.files;
+                        e.target.value = "";
+                        takeFiles(files);
+                      }}
+                    />
+                  </label>
                   <button
                     type="button"
-                    className="btn btn-sm btn-ghost"
-                    disabled={busy}
-                    onClick={clearQueue}
+                    className="btn btn-sm"
+                    disabled={busy || !importText.trim()}
+                    onClick={() => void importSigned()}
                   >
-                    Clear queue ({pendingItemIds.length})
+                    IMPORT
                   </button>
-                ) : null}
+                  {pendingItemIds.length ? (
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      disabled={busy}
+                      onClick={clearQueue}
+                    >
+                      CLEAR ({pendingItemIds.length})
+                    </button>
+                  ) : null}
+                </div>
               </div>
+              {importNote ? <p className="eval-pending">{importNote}</p> : null}
             </div>
-            {importNote ? <p className="sheet-help">{importNote}</p> : null}
-          </div>
 
-          <div className="eval-actions">
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => void create()}
               disabled={busy || !pendingItemIds.length}
             >
-              {creating ? "Creating…" : "Create experiment"}
+              {creating
+                ? "INITIALIZING…"
+                : `▶ CREATE EXPERIMENT (${pendingItemIds.length} CARD${pendingItemIds.length === 1 ? "" : "S"})`}
             </button>
-            {experiment && !running ? (
-              <button
-                type="button"
-                className="btn btn-accent"
-                onClick={() => void runAll()}
-                disabled={progress?.pending === 0}
-              >
-                Run experiment
-              </button>
-            ) : null}
-            {selectedSet ? (
-              <span className="sheet-help">
-                {pendingItemIds.length
-                  ? `${pendingItemIds.length} card${pendingItemIds.length === 1 ? "" : "s"} queued.`
-                  : "Select or drop signed cards above."}
-              </span>
-            ) : null}
           </div>
-        </div>
-      </details>
+        </aside>
 
-      {focused ? (
-        <>
-          {queuedIds.length > 1 ? (
-            <nav className="eval-card-picks" aria-label="Cards in this run">
-              {queuedIds.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={
-                    id === itemId ? "btn btn-sm btn-accent" : "btn btn-sm"
-                  }
-                  disabled={followingLive}
-                  onClick={() => setPeekItemId(id)}
-                >
-                  {id}
-                </button>
-              ))}
-            </nav>
-          ) : null}
-          <EvalCardFlow
-            focused={focused}
-            item={currentItem}
-            live
-            onOpenArchitecture={(id) => {
-              createFromTemplate(id);
-              router.push("/");
-            }}
-          />
-        </>
-      ) : null}
+        {/* Right Benchmark Comparison Stage */}
+        <section className="eval-stage">
+          {focused ? (
+            <>
+              {queuedIds.length > 1 ? (
+                <nav className="eval-card-picks" aria-label="Cards in this run">
+                  {queuedIds.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={
+                        id === itemId ? "btn btn-sm btn-accent" : "btn btn-sm"
+                      }
+                      disabled={followingLive}
+                      onClick={() => setPeekItemId(id)}
+                    >
+                      {id}
+                    </button>
+                  ))}
+                </nav>
+              ) : null}
+              <EvalCardFlow
+                focused={focused}
+                item={currentItem}
+                live
+                onOpenArchitecture={(id) => {
+                  createFromTemplate(id);
+                  router.push("/");
+                }}
+              />
+            </>
+          ) : (
+            <div className="eval-bench-ready">
+              <div className="hw-panel-bar">
+                <span>
+                  <span className="hw-led is-green" aria-hidden /> CALIBRATION STAGE // STANDBY
+                </span>
+                <span>
+                  SET: {selectedSet?.id ?? evalSetId} · {selectedSet?.runnable ?? 0}/
+                  {selectedSet?.total ?? 0} READY
+                </span>
+              </div>
+              <div className="eval-bench-grid">
+                {(catalog?.architectures ?? []).map((arch, idx) => {
+                  const armed = archs.includes(arch.id);
+                  return (
+                    <div
+                      key={arch.id}
+                      className={`eval-bench-slot${armed ? " is-armed" : ""}`}
+                    >
+                      <div className="eval-bench-slot-head">
+                        <span>
+                          <span
+                            className={`hw-led ${armed ? "is-green" : "is-dim"}`}
+                            aria-hidden
+                          />{" "}
+                          BAY-0{idx + 1}
+                        </span>
+                        <span>{armed ? "ARMED" : "BYPASSED"}</span>
+                      </div>
+                      <h3>{arch.name}</h3>
+                      <p className="sheet-help">{arch.description}</p>
+                      <div className="eval-metrics-grid">
+                        <div className="eval-score-row">
+                          <span className="eval-score-label">PASS 1</span>
+                          <div className="eval-score-track">
+                            <div className="eval-score-fill" style={{ width: "0%" }} />
+                          </div>
+                          <span className="eval-score-val">—</span>
+                        </div>
+                        <div className="eval-score-row">
+                          <span className="eval-score-label">REVISED</span>
+                          <div className="eval-score-track">
+                            <div
+                              className="eval-score-fill is-revised"
+                              style={{ width: "0%" }}
+                            />
+                          </div>
+                          <span className="eval-score-val">—</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => {
+                          createFromTemplate(arch.id);
+                          router.push("/");
+                        }}
+                      >
+                        INSPECT TOPOLOGY ON CANVAS ↗
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

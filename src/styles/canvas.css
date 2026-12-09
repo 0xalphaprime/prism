@@ -1,17 +1,79 @@
 /* ==========================================================================
-   Optical Graph Canvas, Differentiated Node Silhouettes, Semantic Edges
+   Option B — CAD Drafting Canvas, Rack Node Modules & Telemetry Deck
    ========================================================================== */
 
 .canvas-surface {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  background:
-    radial-gradient(ellipse 75% 65% at 50% 44%, rgba(255, 255, 255, 0.025), transparent 72%),
-    var(--bg);
+  background-color: #0b0c0e;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.068) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.068) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
 }
 
-/* ── React Flow Overrides ── */
+/* CAD Edge Coordinate Rulers */
+.cad-ruler-top {
+  position: absolute;
+  top: 0;
+  left: 26px;
+  right: 0;
+  height: 22px;
+  z-index: 12;
+  pointer-events: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(13, 14, 16, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+}
+
+.cad-ruler-left {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  bottom: 0;
+  width: 26px;
+  z-index: 12;
+  pointer-events: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(13, 14, 16, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  color: var(--ink-faint);
+}
+
+.cad-ruler-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 22px;
+  z-index: 13;
+  pointer-events: none;
+  background: #141618;
+  border-right: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  color: var(--signal-orange);
+}
+
+/* ── React Flow Overrides & Technical Bus Traces ── */
 .react-flow__background {
   background-color: transparent;
 }
@@ -22,242 +84,184 @@
 
 .react-flow__edge-path {
   stroke: var(--edge);
-  stroke-width: 1.5;
-  transition: stroke 160ms ease, stroke-width 160ms ease;
+  stroke-width: 1.75;
+  transition: stroke 140ms ease, stroke-width 140ms ease;
 }
 
 .react-flow__edge.selected .react-flow__edge-path {
-  stroke: var(--ink);
-  stroke-width: 2;
+  stroke: var(--signal-orange);
+  stroke-width: 2.3;
 }
 
-/* Semantic edge classes applied by FlowCanvas */
 .react-flow__edge.edge-context .react-flow__edge-path {
-  stroke: rgba(232, 230, 222, 0.45);
-  stroke-dasharray: 4 4;
-  stroke-width: 1.45;
+  stroke: rgba(236, 234, 228, 0.48);
+  stroke-dasharray: 5 3;
+  stroke-width: 1.6;
 }
 
 .react-flow__edge.edge-router .react-flow__edge-path {
-  stroke: rgba(217, 155, 56, 0.62);
-  stroke-width: 1.75;
-}
-
-.react-flow__edge.edge-agent .react-flow__edge-path {
-  stroke: rgba(47, 214, 123, 0.42);
-  stroke-width: 1.65;
-}
-
-.react-flow__edge.edge-active .react-flow__edge-path {
-  stroke: var(--tone-agent-hot);
-  stroke-width: 2.35;
-  filter: drop-shadow(0 0 6px rgba(78, 240, 149, 0.55));
-}
-
-.react-flow__edge.edge-done .react-flow__edge-path {
-  stroke: rgba(240, 240, 236, 0.68);
+  stroke: rgba(245, 197, 66, 0.72);
   stroke-width: 1.85;
 }
 
-/* ── Base Prism Node Architecture ── */
-.prism-node {
-  position: relative;
-  width: 236px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line-strong);
-  background: var(--bg-node);
-  color: var(--ink);
-  padding: 0.62rem 0.76rem 0.66rem 0.88rem;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
-  transition:
-    border-color 140ms ease,
-    box-shadow 140ms ease,
-    transform 120ms ease;
+.react-flow__edge.edge-agent .react-flow__edge-path {
+  stroke: rgba(0, 230, 118, 0.68);
+  stroke-width: 1.9;
 }
 
-/* Left spectral index bar instead of a uniform top stripe */
-.prism-node::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--node-tone, var(--ink-faint));
-  opacity: 0.92;
+.react-flow__edge.edge-critic .react-flow__edge-path {
+  stroke: rgba(255, 90, 31, 0.85);
+  stroke-width: 2.1;
+}
+
+.react-flow__edge.edge-active .react-flow__edge-path {
+  stroke: var(--signal-orange);
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 6px rgba(255, 90, 31, 0.6));
+}
+
+.react-flow__edge.edge-done .react-flow__edge-path {
+  stroke: var(--phosphor);
+  stroke-width: 2.05;
+}
+
+/* ── Machined Hardware Rack Node Modules (Sharp 3px) ── */
+.prism-node {
+  position: relative;
+  width: 248px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  padding: 0;
+  overflow: visible;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.56);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .prism-node:hover {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
-.react-flow__node.selected .prism-node {
-  border-color: var(--ink);
+.react-flow__node.selected .prism-node,
+.prism-node.is-selected {
+  border-color: var(--signal-orange);
   box-shadow:
-    0 0 0 1px var(--ink),
-    0 14px 36px rgba(0, 0, 0, 0.58);
+    0 0 0 1px var(--signal-orange),
+    0 14px 34px rgba(0, 0, 0, 0.66);
 }
 
-/* ── Node Kind Silhouettes ── */
-
-/* 1. Context Hub — Compact warm-alabaster intake rail */
-.prism-node.tone-context {
-  --node-tone: var(--tone-context);
-  width: 224px;
-  background: #17191e;
-  border-style: dashed;
-  border-color: rgba(232, 230, 222, 0.26);
+.react-flow__node.selected .prism-node .prism-node-bar,
+.prism-node.is-selected .prism-node-bar {
+  background: #261b17;
+  border-bottom-color: rgba(255, 90, 31, 0.4);
 }
 
-/* Context Source — Pill-like compact input cartridge */
-.prism-node.context-source-node {
-  --node-tone: var(--tone-context);
-  width: 196px;
-  padding: 0.48rem 0.66rem 0.52rem 0.78rem;
-  border-radius: 999px;
-  border-style: solid;
-  border-color: rgba(232, 230, 222, 0.22);
-  background: #15171c;
-}
-
-.prism-node.context-source-node::before {
-  left: 8px;
-  top: 50%;
-  bottom: auto;
-  height: 14px;
-  transform: translateY(-50%);
-  border-radius: 2px;
-}
-
-.prism-node.context-source-node .prism-node-label {
-  font-size: 0.88rem;
-  font-family: var(--font-body), sans-serif;
-  font-weight: 500;
-}
-
-/* 2. Router (Split) — Compact amber-ochre junction bar (opaque surface) */
-.prism-node.tone-router {
-  --node-tone: var(--tone-router);
-  width: 198px;
-  padding: 0.52rem 0.7rem 0.56rem 0.84rem;
-  border-color: rgba(217, 155, 56, 0.42);
-  background:
-    linear-gradient(180deg, rgba(217, 155, 56, 0.1) 0%, transparent 100%),
-    var(--bg-node);
-}
-
-/* 3. Agent — Precision specialist instrument card */
-.prism-node.tone-agent {
-  --node-tone: var(--tone-agent);
-  width: 242px;
-}
-
-/* 4. Merge (Judge) — Wider synthesis plinth with opaque surface & warm prism gold hairline */
-.prism-node.tone-merge {
-  --node-tone: var(--tone-merge);
-  width: 264px;
-  border-color: rgba(230, 200, 92, 0.46);
-  background:
-    linear-gradient(180deg, rgba(230, 200, 92, 0.11) 0%, transparent 100%),
-    #1b1d23;
-  box-shadow:
-    inset 0 1px 0 rgba(230, 200, 92, 0.32),
-    0 12px 32px rgba(0, 0, 0, 0.55);
-}
-
-/* ── Node Execution Status States ── */
-@keyframes prism-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 1px rgba(78, 240, 149, 0.55),
-      0 10px 30px rgba(47, 214, 123, 0.18);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px rgba(78, 240, 149, 0.9),
-      0 12px 36px rgba(47, 214, 123, 0.3);
-  }
-}
-
-.prism-node.status-running {
-  border-color: var(--tone-agent-hot);
-  animation: prism-pulse 1.5s ease-in-out infinite;
-}
-
-.prism-node.status-done {
-  border-color: rgba(240, 240, 236, 0.26);
-}
-
-.prism-node.status-error {
-  border-color: var(--danger);
-  box-shadow: 0 0 0 1px rgba(229, 89, 79, 0.45), 0 10px 26px rgba(0, 0, 0, 0.45);
-}
-
-/* ── Node Typography & Internals ── */
-.prism-node-top {
+/* Engraved 24px Top Module Bar */
+.prism-node-bar {
+  height: 24px;
+  padding: 0 0.58rem;
+  background: var(--bg-node);
+  border-bottom: 1px solid var(--line);
+  border-radius: 2px 2px 0 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem;
-  margin-bottom: 0.2rem;
-}
-
-.prism-node-kind {
   font-family: var(--font-mono), monospace;
   font-size: 0.6rem;
-  font-weight: 500;
-  text-transform: uppercase;
+  font-weight: 600;
   letter-spacing: 0.09em;
-  color: var(--node-tone, var(--ink-faint));
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
-.prism-status {
+.prism-node-ch {
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.59rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--ink-faint);
+  gap: 0.38rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.prism-status::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.prism-status.status-running {
-  color: var(--tone-agent-hot);
-}
-
-.prism-status.status-done {
-  color: var(--ok);
-}
-
-.prism-status.status-error {
-  color: var(--danger);
-}
-
-.prism-node-label {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 0.98rem;
+.prism-node-right {
+  color: var(--ink-soft);
+  flex-shrink: 0;
   font-weight: 500;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  line-height: 1.22;
+}
+
+.prism-node-body {
+  padding: 0.62rem 0.72rem 0.66rem;
+}
+
+/* Node Kind Dimensions & Accents */
+.prism-node.tone-context {
+  width: 262px;
+  border-color: rgba(236, 234, 228, 0.34);
+}
+
+.prism-node.context-source-node {
+  width: 214px;
+  border-color: rgba(236, 234, 228, 0.25);
+}
+
+.prism-node.tone-router {
+  width: 224px;
+  border-color: rgba(245, 197, 66, 0.4);
+}
+
+.prism-node.tone-agent {
+  width: 252px;
+}
+
+.prism-node.tone-merge {
+  width: 292px;
+  border-color: rgba(255, 90, 31, 0.55);
+}
+
+.prism-node.tone-merge .prism-node-bar {
+  background: #231915;
+  border-bottom-color: rgba(255, 90, 31, 0.32);
+}
+
+@keyframes hw-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px var(--signal-orange), 0 0 18px rgba(255, 90, 31, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 2px var(--signal-orange), 0 0 28px rgba(255, 90, 31, 0.5);
+  }
+}
+
+.prism-node.status-running {
+  border-color: var(--signal-orange);
+  animation: hw-pulse 1.3s ease-in-out infinite;
+}
+
+.prism-node.status-error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px rgba(255, 69, 58, 0.5), 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+/* Module Typography */
+.prism-node-label {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-tech), var(--font-body), sans-serif;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .prism-node-sub {
-  margin-top: 0.26rem;
+  margin: 0;
   font-size: 0.74rem;
   color: var(--ink-soft);
   line-height: 1.38;
@@ -269,9 +273,9 @@
 
 .prism-node-snippet {
   margin-top: 0.42rem;
-  padding: 0.34rem 0.48rem;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.32);
+  padding: 0.34rem 0.46rem;
+  border-radius: 2px;
+  background: var(--bg-well);
   border: 1px solid var(--line);
   font-size: 0.72rem;
   color: var(--ink);
@@ -282,17 +286,47 @@
   overflow: hidden;
 }
 
+/* 7-Bar Miniature Signal Utilization Meter */
+.hw-sig-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  margin-top: 0.52rem;
+}
+
+.hw-sig-bars i {
+  flex: 1;
+  display: block;
+  background: #252931;
+  border-radius: 1px;
+}
+
+.hw-sig-bars i.is-green {
+  background: var(--phosphor);
+}
+
+.hw-sig-bars i.is-gold {
+  background: var(--gold);
+}
+
+.hw-sig-bars i.is-orange {
+  background: var(--signal-orange);
+}
+
 .prism-node-telemetry {
-  margin-top: 0.48rem;
-  padding-top: 0.36rem;
-  border-top: 1px solid var(--line);
+  margin-top: 0.5rem;
+  padding-top: 0.42rem;
+  border-top: 1px dashed var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.64rem;
-  color: var(--ink-faint);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 .prism-node-telemetry-model {
@@ -303,43 +337,28 @@
 
 .prism-node-telemetry-stat {
   flex-shrink: 0;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 
-.prism-node-meta {
-  margin-top: 0.32rem;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.65rem;
-  color: var(--ink-faint);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ── Handles ── */
+/* Square Hardware Port Terminals */
 .prism-handle {
-  width: 9px !important;
-  height: 9px !important;
-  border-radius: 50% !important;
-  border: 1.5px solid var(--bg) !important;
-  background: var(--ink-soft) !important;
-  transition: transform 120ms ease, background 120ms ease;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 2px !important;
+  border: 2px solid var(--ink) !important;
+  background: var(--bg) !important;
+  transition: transform 110ms ease, border-color 110ms ease;
 }
 
 .prism-handle:hover {
   transform: scale(1.25);
-  background: var(--ink) !important;
+  border-color: var(--signal-orange) !important;
 }
 
-/* ── Context Hub & Context Source Popovers ── */
-.context-hub-compact,
-.context-source-compact {
-  margin-top: 0.3rem;
-}
-
+/* ── Context Hub & Source Popovers (side-positioned to avoid downstream overlap) ── */
 .context-source-footer-wrap {
   position: relative;
-  margin-top: 0.36rem;
+  margin-top: 0.45rem;
 }
 
 .context-source-footer {
@@ -347,28 +366,29 @@
   align-items: center;
   width: fit-content;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  background: var(--bg);
+  border-radius: 2px;
+  background: var(--bg-well);
   color: var(--ink);
-  padding: 0.22rem 0.52rem;
+  padding: 0.2rem 0.5rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
 }
 
 .context-source-footer:hover {
-  border-color: rgba(255, 255, 255, 0.32);
-  background: var(--bg-hover);
+  border-color: var(--signal-orange);
+  color: var(--signal-orange);
 }
 
 .context-source-popover {
   display: none;
   position: absolute;
-  left: calc(100% + 0.5rem);
+  left: calc(100% + 0.55rem);
   top: -0.25rem;
-  z-index: 30;
+  z-index: 40;
   width: 240px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
@@ -399,12 +419,259 @@
 }
 
 .context-source-popover-link {
-  font-size: 0.74rem;
-  color: var(--accent-strong);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--signal-orange);
   text-decoration: none;
 }
 
-/* ── Channel & Airtable Intake (shared between nodes & /context) ── */
+/* ── Docked Right Hardware Telemetry & Parameter Deck (332px) ── */
+.hw-deck {
+  background: #121417;
+  border-left: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  padding: 0.85rem;
+  gap: 0.72rem;
+  overflow-y: auto;
+  font-family: var(--font-mono), monospace;
+  min-height: 0;
+}
+
+.hw-deck-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.hw-deck-id {
+  font-size: 0.64rem;
+  color: var(--signal-orange);
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.hw-deck-name {
+  margin: 0.16rem 0 0;
+  font-family: var(--font-tech), sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+/* 3-Cell Recessed LCD Readout */
+.hw-lcd {
+  background: var(--bg-well);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.65rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.hw-lcd-cell {
+  border-right: 1px solid var(--line);
+  padding-right: 0.4rem;
+  min-width: 0;
+}
+
+.hw-lcd-cell:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.hw-lcd-k {
+  font-size: 0.56rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.hw-lcd-v {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--phosphor);
+  margin-top: 0.18rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hw-lcd-v.is-gold {
+  color: var(--gold);
+}
+
+.hw-lcd-v.is-dim {
+  color: var(--ink-soft);
+}
+
+/* Parameter Groups & Rotary Dials */
+.hw-param-group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.62rem 0.68rem;
+  background: var(--bg-elevated);
+  display: grid;
+  gap: 0.52rem;
+}
+
+.hw-param-title {
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hw-dials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.hw-dial {
+  background: var(--bg-well);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.48rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.hw-dial-ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #2b2f38;
+  border-top-color: var(--signal-orange);
+  border-right-color: var(--signal-orange);
+  display: grid;
+  place-items: center;
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hw-dial-lbl {
+  font-size: 0.56rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hw-dial-step {
+  display: flex;
+  gap: 2px;
+}
+
+.hw-dial-step button {
+  border: 1px solid var(--line);
+  background: var(--bg-node);
+  color: var(--ink-soft);
+  width: 20px;
+  height: 16px;
+  font-size: 0.65rem;
+  line-height: 1;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.hw-dial-step button:hover {
+  border-color: var(--signal-orange);
+  color: var(--ink);
+}
+
+.hw-deck-select {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-well);
+  color: var(--ink);
+  padding: 0.36rem 0.5rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  outline: none;
+}
+
+.hw-deck-select:focus {
+  border-color: var(--signal-orange);
+}
+
+.hw-deck-textarea {
+  width: 100%;
+  min-height: 3.4rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg-well);
+  color: var(--ink);
+  padding: 0.42rem 0.52rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.hw-deck-textarea:focus {
+  border-color: var(--signal-orange);
+}
+
+.hw-matrix-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.hw-mat-cell {
+  padding: 0.24rem 0.45rem;
+  border-radius: 2px;
+  background: var(--bg-well);
+  border: 1px solid rgba(0, 230, 118, 0.36);
+  font-size: 0.62rem;
+  color: var(--phosphor);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.hw-mat-cell.is-muted {
+  border-color: var(--line);
+  color: var(--ink-faint);
+}
+
+.hw-mat-cell.is-fail {
+  border-color: rgba(255, 69, 58, 0.45);
+  color: #ff8e88;
+}
+
+.hw-monitor {
+  flex: 1 1 auto;
+  min-height: 7.5rem;
+  background: var(--bg-well);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.62rem 0.68rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.78rem;
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+/* ── Channel & Airtable Intake ── */
 .channel-intake {
   display: grid;
   gap: 0.45rem;
@@ -427,9 +694,9 @@
 .channel-notes-input,
 .context-slash-input {
   width: 100%;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-node);
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-well);
   color: var(--ink);
   padding: 0.38rem 0.55rem;
   font-size: 0.8rem;
@@ -441,7 +708,8 @@
   resize: vertical;
 }
 
-.channel-intake-hint {
+.channel-intake-hint,
+.context-slash-empty {
   margin: 0;
   font-size: 0.74rem;
   color: var(--ink-faint);
@@ -450,7 +718,7 @@
 .channel-intake-error {
   margin: 0;
   font-size: 0.74rem;
-  color: #f49b94;
+  color: #ff9c96;
 }
 
 .context-intake-slash {
@@ -464,7 +732,7 @@
   padding: 0.25rem;
   list-style: none;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
   background: var(--bg-elevated);
   display: grid;
   gap: 0.2rem;
@@ -476,7 +744,7 @@
   width: 100%;
   text-align: left;
   border: none;
-  border-radius: 4px;
+  border-radius: 2px;
   background: transparent;
   padding: 0.35rem 0.45rem;
   display: grid;
@@ -496,13 +764,7 @@
 .context-slash-kind,
 .context-slash-meta {
   font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
-  color: var(--ink-faint);
-}
-
-.context-slash-empty {
-  margin: 0;
-  font-size: 0.74rem;
+  font-size: 0.65rem;
   color: var(--ink-faint);
 }
 
@@ -521,13 +783,13 @@
 
 .airtable-record-list {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.28rem;
   max-height: 14rem;
   overflow-y: auto;
   padding: 0.35rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  border-radius: 2px;
+  background: var(--bg-well);
 }
 
 .airtable-record-row {
@@ -535,7 +797,6 @@
   align-items: flex-start;
   gap: 0.45rem;
   padding: 0.28rem 0.38rem;
-  border-radius: 4px;
   font-size: 0.78rem;
   color: var(--ink-soft);
   cursor: pointer;
@@ -546,11 +807,11 @@
   color: var(--ink);
 }
 
-/* ── Floating Add Tile Menu ── */
+/* ── Floating Add Module Key (offset inside CAD rulers) ── */
 .add-tile-menu {
   position: absolute;
-  top: 0.85rem;
-  left: 0.85rem;
+  top: 2.1rem;
+  left: 2.4rem;
   z-index: 25;
 }
 
@@ -559,47 +820,49 @@
   align-items: center;
   gap: 0.42rem;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
+  border-radius: 2px;
+  background: var(--bg-panel);
   color: var(--ink);
-  padding: 0.38rem 0.72rem;
-  font-size: 0.8rem;
-  font-weight: 500;
+  padding: 0.34rem 0.68rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
-  transition: background 120ms ease, border-color 120ms ease;
 }
 
 .add-tile-fab:hover {
-  background: var(--bg-hover);
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: var(--signal-orange);
+  color: var(--signal-orange);
 }
 
 .add-tile-fab-icon {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.95rem;
+  color: var(--signal-orange);
+  font-size: 0.9rem;
   line-height: 1;
 }
 
 .add-tile-panel {
   margin-top: 0.45rem;
-  width: min(440px, calc(100vw - 2rem));
+  width: min(440px, calc(100vw - 4rem));
   max-height: calc(100dvh - 13rem);
   overflow-y: auto;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--bg-elevated);
   box-shadow: var(--shadow);
-  padding: 0.95rem 1rem;
+  padding: 0.9rem 1rem;
   display: grid;
-  gap: 0.85rem;
+  gap: 0.8rem;
 }
 
 .add-tile-header h2 {
   margin: 0 0 0.2rem;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.12rem;
-  font-weight: 500;
+  font-family: var(--font-tech), sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 .add-tile-header p,
@@ -617,10 +880,10 @@
 .add-tile-section h3 {
   margin: 0;
   font-family: var(--font-mono), monospace;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-faint);
+  letter-spacing: 0.09em;
+  color: var(--signal-orange);
 }
 
 .add-tile-preset-group {
@@ -631,7 +894,7 @@
 .add-tile-preset-kind {
   margin: 0.25rem 0 0;
   font-family: var(--font-mono), monospace;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
@@ -653,18 +916,17 @@
   flex: 1 1 auto;
   text-align: left;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-node);
-  padding: 0.48rem 0.58rem;
+  border-radius: 2px;
+  background: var(--bg-well);
+  padding: 0.46rem 0.56rem;
   display: grid;
   gap: 0.14rem;
   cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
 }
 
 .add-tile-option:hover {
-  border-color: var(--line-strong);
-  background: var(--bg-hover);
+  border-color: var(--signal-orange);
+  background: var(--bg-node);
 }
 
 .add-tile-option strong {
@@ -681,8 +943,8 @@
 
 .add-tile-preset-delete {
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-node);
+  border-radius: 2px;
+  background: var(--bg-well);
   color: var(--ink-faint);
   padding: 0 0.42rem;
   cursor: pointer;
@@ -693,81 +955,79 @@
   color: var(--danger);
 }
 
-/* ── Floating Selection Chip ── */
+/* Selection Chip (compact hardware status bar bottom-left of canvas) */
 .selection-chip {
   position: absolute;
-  bottom: 0.9rem;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 0.8rem;
+  left: 2.4rem;
   z-index: 25;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.48rem 0.62rem 0.48rem 0.85rem;
-  border: 1px solid var(--line-strong);
+  gap: 0.7rem;
+  padding: 0.38rem 0.52rem 0.38rem 0.72rem;
+  border: 1px solid var(--signal-orange);
   border-radius: var(--radius);
-  background: rgba(22, 24, 28, 0.94);
-  backdrop-filter: blur(10px);
+  background: rgba(20, 22, 24, 0.96);
   box-shadow: var(--shadow);
-  max-width: calc(100vw - 2rem);
+  max-width: calc(100% - 5rem);
 }
 
 .selection-chip-copy {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   min-width: 0;
 }
 
 .selection-chip-kind {
   font-family: var(--font-mono), monospace;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--ink-soft);
-  padding: 0.12rem 0.4rem;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  color: var(--signal-orange);
+  padding: 0.1rem 0.38rem;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 90, 31, 0.38);
+  background: var(--signal-orange-soft);
 }
 
 .selection-chip-label {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 0.92rem;
-  font-weight: 500;
+  font-family: var(--font-tech), sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
 }
 
 .selection-chip-hint {
-  font-size: 0.74rem;
-  color: var(--ink-faint);
-  white-space: nowrap;
+  display: none;
 }
 
 .selection-chip-actions {
   display: flex;
   align-items: center;
-  gap: 0.32rem;
+  gap: 0.28rem;
 }
 
 /* ── Canvas Controls & MiniMap ── */
 .prism-controls {
   border: 1px solid var(--line-strong) !important;
-  border-radius: var(--radius-sm) !important;
+  border-radius: 2px !important;
   overflow: hidden;
+  left: 34px !important;
+  bottom: 12px !important;
   box-shadow: var(--shadow-sm) !important;
 }
 
 .prism-controls button {
-  background: var(--bg-elevated) !important;
+  background: var(--bg-panel) !important;
   color: var(--ink-soft) !important;
   border-bottom: 1px solid var(--line) !important;
 }
 
 .prism-controls button:hover {
   background: var(--bg-hover) !important;
-  color: var(--ink) !important;
+  color: var(--signal-orange) !important;
 }
 
 .prism-controls button svg {
@@ -776,36 +1036,31 @@
 
 .prism-map-toggle {
   position: absolute;
-  right: 0.85rem;
-  bottom: 0.85rem;
-  z-index: 10;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  z-index: 15;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
+  border-radius: 2px;
+  background: var(--bg-panel);
   color: var(--ink-soft);
-  padding: 0.28rem 0.58rem;
+  padding: 0.26rem 0.52rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   cursor: pointer;
 }
 
-.prism-map-toggle:hover {
-  color: var(--ink);
-  border-color: rgba(255, 255, 255, 0.28);
-}
-
 .prism-minimap {
-  background: var(--bg-panel) !important;
+  background: #101214 !important;
   border: 1px solid var(--line-strong) !important;
-  border-radius: var(--radius) !important;
-  bottom: 2.8rem !important;
-  right: 0.85rem !important;
+  border-radius: 2px !important;
+  bottom: 12px !important;
+  right: 12px !important;
 }
 
-@media (max-width: 720px) {
-  .selection-chip-hint {
+@media (max-width: 1080px) {
+  .hw-deck {
     display: none;
   }
 }

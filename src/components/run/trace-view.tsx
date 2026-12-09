@@ -84,7 +84,49 @@ export function TraceView() {
       : buildTrace(active, selected);
   }, [active, live, selected, nodes, edges]);
 
-  if (!active || !trace) return null;
+  const kpis = useMemo(() => {
+    if (!trace) return null;
+    let done = 0;
+    let totalMs = 0;
+    let tokIn = 0;
+    let tokOut = 0;
+    let cost = 0;
+    let isoChecked = 0;
+    let isoFail = 0;
+    for (const c of trace.cells) {
+      if (c.status === "done") done += 1;
+      if (c.metrics?.latencyMs) totalMs += c.metrics.latencyMs;
+      if (c.metrics?.tokensIn) tokIn += c.metrics.tokensIn;
+      if (c.metrics?.tokensOut) tokOut += c.metrics.tokensOut;
+      if (c.metrics?.costUsd) cost += c.metrics.costUsd;
+      if (c.isolation) {
+        isoChecked += 1;
+        if (!c.isolation.ok) isoFail += 1;
+      }
+    }
+    return {
+      done,
+      total: trace.cells.length,
+      latency:
+        totalMs <= 0
+          ? "—"
+          : totalMs >= 1000
+            ? `${(totalMs / 1000).toFixed(2)}s`
+            : `${Math.round(totalMs)}ms`,
+      tokens: tokIn + tokOut > 0 ? `${(tokIn + tokOut).toLocaleString()}` : "—",
+      cost: cost > 0 ? `$${cost.toFixed(4)}` : "$0.0000",
+      isolation:
+        isoFail > 0
+          ? `${isoFail} LEAK`
+          : isoChecked > 0
+            ? "100% PASS"
+            : "STANDBY",
+      isoFail,
+      isoChecked,
+    };
+  }, [trace]);
+
+  if (!active || !trace || !kpis) return null;
 
   const slug = slugForTrace(active.name);
   const report = traceToPlain(trace);
@@ -96,11 +138,11 @@ export function TraceView() {
     <div className="trace-layout">
       <aside className="trace-rail">
         <div className="trace-rail-block">
-          <p className="sheet-kicker">Runs</p>
-          <h2>Trace</h2>
+          <p className="sheet-kicker">RUN HISTORY</p>
+          <h2>Signal Trace</h2>
           <ul className="trace-run-list">
             {active.runs.length === 0 ? (
-              <li className="runs-empty">No runs yet — Step or Run all.</li>
+              <li className="runs-empty">No runs yet — press ▶ RUN ALL or ⏭ STEP.</li>
             ) : (
               active.runs.map((run) => (
                 <li key={run.id}>
@@ -113,7 +155,7 @@ export function TraceView() {
                       {run.pathwayLabel ?? active.name}
                     </span>
                     <span className="runs-item-meta">
-                      {run.status} · {formatWhen(run.startedAt)}
+                      {run.status.toUpperCase()} · {formatWhen(run.startedAt)}
                     </span>
                     <span className="runs-item-prompt">
                       {run.prompt.trim() || "(empty prompt)"}
@@ -132,15 +174,15 @@ export function TraceView() {
         <header className="trace-main-header">
           <div>
             <p className="sheet-kicker">
-              {live ? "Live" : "Snapshot"} · {trace.status}
+              {live ? "LIVE CAPTURE" : "SNAPSHOT"} · {trace.status.toUpperCase()}
               {trace.graphFingerprint
-                ? ` · graph ${trace.graphFingerprint}`
+                ? ` · SIG ${trace.graphFingerprint}`
                 : ""}
-              {trace.parentRunId ? ` · parent ${trace.parentRunId}` : ""}
+              {trace.parentRunId ? ` · PARENT ${trace.parentRunId}` : ""}
             </p>
             <h1>{active.name}</h1>
             <p className="sheet-help">
-              {trace.prompt.trim() || "No run intent — set it on Prompt."}
+              {trace.prompt.trim() || "No run intent — configure on PROMPT."}
             </p>
             {lastTalkMutation?.summary ? (
               <p className="trace-live-note">{lastTalkMutation.summary}</p>
@@ -153,24 +195,24 @@ export function TraceView() {
                 className={`btn ${density === "scan" ? "btn-accent" : ""}`}
                 onClick={() => setDensity("scan")}
               >
-                Scan
+                SCAN
               </button>
               <button
                 type="button"
                 className={`btn ${density === "engineer" ? "btn-accent" : ""}`}
                 onClick={() => setDensity("engineer")}
               >
-                Engineer
+                ENGINEER
               </button>
             </div>
             <CopyButton
-              label="Copy report"
+              label="COPY REPORT"
               text={report}
               className="btn btn-primary"
               title="Copy the human report"
             />
             <details ref={exportRef} className="trace-export">
-              <summary className="btn">Export</summary>
+              <summary className="btn">EXPORT</summary>
               <div className="trace-export-menu">
                 <CopyButton
                   label="Copy agent pack"
@@ -232,14 +274,50 @@ export function TraceView() {
               </div>
             </details>
             <Link href="/" className="btn">
-              Graph
+              CANVAS
             </Link>
           </div>
         </header>
 
+        {/* Top LCD KPI Telemetry Strip */}
+        <div className="trace-kpi-strip" aria-label="Trace telemetry summary">
+          <div className="trace-kpi">
+            <span className="trace-kpi-k">CHANNELS</span>
+            <span className="trace-kpi-v">
+              {kpis.done}/{kpis.total}
+            </span>
+          </div>
+          <div className="trace-kpi">
+            <span className="trace-kpi-k">TOTAL LATENCY</span>
+            <span className="trace-kpi-v is-green">{kpis.latency}</span>
+          </div>
+          <div className="trace-kpi">
+            <span className="trace-kpi-k">TOKENS</span>
+            <span className="trace-kpi-v">{kpis.tokens}</span>
+          </div>
+          <div className="trace-kpi">
+            <span className="trace-kpi-k">EST COST</span>
+            <span className="trace-kpi-v is-gold">{kpis.cost}</span>
+          </div>
+          <div className="trace-kpi">
+            <span className="trace-kpi-k">ISOLATION</span>
+            <span
+              className={`trace-kpi-v${
+                kpis.isoFail > 0
+                  ? " is-orange"
+                  : kpis.isoChecked > 0
+                    ? " is-green"
+                    : ""
+              }`}
+            >
+              {kpis.isolation}
+            </span>
+          </div>
+        </div>
+
         <div className="trace-cells">
           {trace.cells.length === 0 ? (
-            <p className="runs-empty">No executable nodes on this graph.</p>
+            <p className="runs-empty">No executable modules on this graph.</p>
           ) : (
             trace.cells.map((cell, index) => (
               <TraceCellView
@@ -257,7 +335,7 @@ export function TraceView() {
         {trace.cells.length > 0 ? (
           <div className="trace-main-actions trace-copy-footer">
             <CopyButton
-              label="Copy full report"
+              label="COPY FULL REPORT"
               text={report}
               className="btn btn-accent"
               title="Copy the human report"

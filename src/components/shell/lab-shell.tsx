@@ -4,38 +4,31 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { RunBar } from "@/components/run/run-bar";
 import { ArchitectureBar } from "@/components/shell/architecture-bar";
-import { BrandMark } from "@/components/shell/brand-mark";
-import { IdentityChip } from "@/components/shell/identity-chip";
 import { ModeSwitcher } from "@/components/shell/mode-chip";
 import { TalkBar } from "@/components/talk/talk-bar";
 
 export function LabShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
-      <header className="brand-bar">
-        <div className="brand-bar-left">
-          <Link href="/" className="brand-mark-link" title="Prism — agent graph workbench">
-            <BrandMark />
-            <div className="brand-copy">
-              <span className="brand-name">Prism</span>
-            </div>
+      <header className="rack-header">
+        <div className="rack-left">
+          <Link href="/" className="rack-brand" title="Prism — optical instrument workbench">
+            <span className="rack-mark" aria-hidden>
+              ▲
+            </span>
+            <span className="rack-word">PRISM</span>
+            <span className="rack-unit">{"// BENCH-01"}</span>
           </Link>
           <ModeSwitcher active="lab" />
         </div>
-        <div className="brand-actions">
-          <IdentityChip />
-        </div>
+        <ArchitectureBar />
       </header>
-
-      <ArchitectureBar />
 
       <div className="workspace">{children}</div>
 
       <footer className="bottom-chrome">
-        <div className="bottom-dock">
-          <TalkBar />
-          <RunBar />
-        </div>
+        <TalkBar />
+        <RunBar />
       </footer>
     </div>
   );
