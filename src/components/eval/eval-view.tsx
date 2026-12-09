@@ -129,12 +129,11 @@ export function EvalView() {
   const selectedSet = catalog?.sets.find((s) => s.id === evalSetId);
   const liveItemId = experiment ? activeItemId(experiment) : undefined;
   const queuedIds = experiment ? experimentItemIds(experiment) : [];
+  const followingLive = experiment?.status === "running" || running;
   const itemId =
-    peekItemId && queuedIds.includes(peekItemId) ? peekItemId : liveItemId;
-
-  useEffect(() => {
-    if (experiment?.status === "running") setPeekItemId(null);
-  }, [experiment?.status, liveItemId]);
+    !followingLive && peekItemId && queuedIds.includes(peekItemId)
+      ? peekItemId
+      : liveItemId;
   const focused = useMemo(() => {
     if (!experiment || !itemId) return null;
     return focusExperiment(experiment, itemId);
@@ -318,6 +317,7 @@ export function EvalView() {
   const runAll = async () => {
     if (!experiment) return;
     pauseRef.current = false;
+    setPeekItemId(null);
     setRunning(true);
     setError(null);
     try {
@@ -353,8 +353,6 @@ export function EvalView() {
     setError(null);
     setImportNote(null);
   };
-
-  const followingLive = experiment?.status === "running" || running;
 
   const progressLine = progress ? (
     <p className="sheet-help">

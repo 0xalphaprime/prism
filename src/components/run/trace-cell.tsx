@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CopyButton } from "@/components/run/copy-button";
 import { modelLabel } from "@/lib/providers";
 import {
@@ -47,10 +47,14 @@ export function TraceCellView({
   index: number;
   density: TraceDensity;
 }) {
-  const [open, setOpen] = useState(density === "engineer");
-  useEffect(() => {
-    setOpen(density === "engineer");
-  }, [density]);
+  const [override, setOverride] = useState<{
+    density: TraceDensity;
+    open: boolean;
+  } | null>(null);
+  const open =
+    override && override.density === density
+      ? override.open
+      : density === "engineer";
 
   const waiting = cell.status === "idle" || cell.status === "ready";
   const body =
@@ -132,7 +136,7 @@ export function TraceCellView({
         <button
           type="button"
           className="btn"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOverride({ density, open: !open })}
         >
           {open ? "Hide exhaust" : "Expand exhaust"}
         </button>

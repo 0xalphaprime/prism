@@ -1905,8 +1905,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
       } else {
         const base = repairEmptyArch(existing);
         const repaired = repairStudentTeachersGraph(base.nodes, base.edges);
-        existing = { ...base, nodes: repaired.nodes, edges: repaired.edges };
-        items = items.map((a) => (a.id === existing.id ? existing : a));
+        const updated = { ...base, nodes: repaired.nodes, edges: repaired.edges };
+        existing = updated;
+        items = items.map((a) => (a.id === updated.id ? updated : a));
       }
 
       if (!existing) return;
