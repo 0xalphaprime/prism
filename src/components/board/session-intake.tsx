@@ -190,33 +190,35 @@ export function SessionIntake({ kind }: { kind: SessionKind }) {
         </p>
       ) : null}
 
-      <label className="field">
-        <span>{board ? "The decision" : "Question"}</span>
-        <textarea
-          className="board-textarea board-textarea-short"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder={
-            board
-              ? "What are you deciding? Name the options if you know them."
-              : "What do you want looked into?"
-          }
-        />
-      </label>
+      <div className="board-intake-pair">
+        <label className="field">
+          <span>{board ? "The decision" : "Question"}</span>
+          <textarea
+            className="board-textarea board-textarea-short"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder={
+              board
+                ? "What are you deciding? Name the options if you know them."
+                : "What do you want looked into?"
+            }
+          />
+        </label>
 
-      <label className="field">
-        <span>Shared material{board ? "" : " (optional)"}</span>
-        <textarea
-          className="board-textarea"
-          value={material}
-          onChange={(e) => setMaterial(e.target.value)}
-          placeholder="Paste what every member reads. Stays on this machine; only search queries go out."
-        />
-        <small className="field-hint">
-          {material.length.toLocaleString()} characters · read identically by
-          every member.
-        </small>
-      </label>
+        <label className="field">
+          <span>Shared material{board ? "" : " (optional)"}</span>
+          <textarea
+            className="board-textarea"
+            value={material}
+            onChange={(e) => setMaterial(e.target.value)}
+            placeholder="Paste what every member reads. Stays on this machine; only search queries go out."
+          />
+          <small className="field-hint">
+            {material.length.toLocaleString()} characters · read identically by
+            every member.
+          </small>
+        </label>
+      </div>
 
       {board ? (
         <div className="field">

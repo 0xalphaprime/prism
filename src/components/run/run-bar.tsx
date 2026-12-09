@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { nextSteppable } from "@/lib/run-graph";
 import { useGraphStore } from "@/store/graph-store";
 
@@ -35,6 +35,26 @@ export function RunBar() {
   const closeTools = () => {
     if (toolsRef.current) toolsRef.current.open = false;
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && toolsRef.current) toolsRef.current.open = false;
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        toolsRef.current?.open &&
+        !toolsRef.current.contains(e.target as Node)
+      ) {
+        toolsRef.current.open = false;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
 
   return (
     <div className="run-bar">

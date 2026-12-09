@@ -94,7 +94,29 @@ export function EvalView() {
   const [pendingItemIds, setPendingItemIds] = useState<string[]>([]);
   const [peekItemId, setPeekItemId] = useState<string | null>(null);
   const [dropActive, setDropActive] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(true);
   const pauseRef = useRef(false);
+  const exportRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && exportRef.current) exportRef.current.open = false;
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        exportRef.current?.open &&
+        !exportRef.current.contains(e.target as Node)
+      ) {
+        exportRef.current.open = false;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,6 +145,7 @@ export function EvalView() {
         if (!cancelled && body.experiment) {
           setExperiment(body.experiment);
           setProgress(body.progress ?? null);
+          setSetupOpen(false);
         }
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : String(err));
@@ -310,6 +333,7 @@ export function EvalView() {
       setPeekItemId(null);
       setExperiment(data.experiment);
       setProgress(data.progress ?? null);
+      setSetupOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -372,6 +396,7 @@ export function EvalView() {
     setPeekItemId(null);
     setError(null);
     setImportNote(null);
+    setSetupOpen(true);
   };
 
   const progressText = progress
@@ -411,7 +436,7 @@ export function EvalView() {
             </button>
           ) : null}
           {focused ? (
-            <details className="trace-export">
+            <details ref={exportRef} className="trace-export">
               <summary className="btn">Export</summary>
               <div className="trace-export-menu">
                 <CopyButton label="Copy report" text={report} />
@@ -501,7 +526,13 @@ export function EvalView() {
 
       {error ? <p className="eval-error">{error}</p> : null}
 
-      <details className="eval-setup-drawer" open={!experiment && !running}>
+      <details
+        className="eval-setup-drawer"
+        open={setupOpen}
+        onToggle={(e) =>
+          setSetupOpen((e.currentTarget as HTMLDetailsElement).open)
+        }
+      >
         <summary>
           <span className="eval-setup-summary-left">
             <span>Queue &amp; experiment setup</span>
@@ -514,7 +545,7 @@ export function EvalView() {
             ) : null}
           </span>
           <span className="sheet-kicker">
-            {experiment ? "Configure" : "Open"}
+            {setupOpen ? "Collapse" : "Expand"}
           </span>
         </summary>
 

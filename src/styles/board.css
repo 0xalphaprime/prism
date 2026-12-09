@@ -292,13 +292,23 @@
 }
 
 /* ── Forms & Session Intake ── */
+.board-intake-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 0.85rem;
+}
+
+.board-intake-pair .field {
+  margin-top: 0;
+}
+
 .board-textarea {
-  min-height: 7rem;
+  min-height: 5.5rem;
   line-height: 1.55;
 }
 
 .board-textarea-short {
-  min-height: 4.5rem;
+  min-height: 5.5rem;
 }
 
 .board-textarea-tall {
@@ -1132,6 +1142,7 @@
 }
 
 @media (max-width: 860px) {
+  .board-intake-pair,
   .board-memos.is-pair,
   .board-members,
   .board-field-row {

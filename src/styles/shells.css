@@ -710,14 +710,14 @@
 
 .connection-kind {
   font-family: var(--font-mono), monospace;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--ink-soft);
-  padding: 0.12rem 0.42rem;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  background: var(--bg-node);
+  color: var(--accent-strong);
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(122, 167, 255, 0.24);
+  background: var(--accent-soft);
 }
 
 .connection-status-col {
@@ -767,8 +767,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.76rem;
-  color: var(--ink-faint);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
 }
 
 .connection-envkey {
@@ -785,26 +785,26 @@
 
 .connection-feeds {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--ink-soft);
 }
 
 .connection-ok {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--ok);
 }
 
 .connection-error {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: #f49b94;
 }
 
 .connection-verify-note {
   margin: 0;
-  font-size: 0.76rem;
-  color: var(--ink-faint);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
 }
 
 .context-prefs-list {

@@ -106,6 +106,30 @@ export function ArchitectureBar() {
     if (moreRef.current) moreRef.current.open = false;
   };
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (moreRef.current) moreRef.current.open = false;
+        if (infoRef.current) infoRef.current.open = false;
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (moreRef.current?.open && !moreRef.current.contains(target)) {
+        moreRef.current.open = false;
+      }
+      if (infoRef.current?.open && !infoRef.current.contains(target)) {
+        infoRef.current.open = false;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
+
   if (!active) return null;
 
   const isRoute = (href: string) =>
@@ -182,7 +206,15 @@ export function ArchitectureBar() {
             + New
           </Link>
 
-          <details ref={infoRef} className="architecture-more">
+          <details
+            ref={infoRef}
+            className="architecture-more"
+            onToggle={() => {
+              if (infoRef.current?.open && moreRef.current) {
+                moreRef.current.open = false;
+              }
+            }}
+          >
             <summary className="btn btn-sm btn-ghost" title="Architecture metadata">
               Info
             </summary>
@@ -220,7 +252,15 @@ export function ArchitectureBar() {
             </div>
           </details>
 
-          <details ref={moreRef} className="architecture-more">
+          <details
+            ref={moreRef}
+            className="architecture-more"
+            onToggle={() => {
+              if (moreRef.current?.open && infoRef.current) {
+                infoRef.current.open = false;
+              }
+            }}
+          >
             <summary className="btn btn-sm">More</summary>
             <div className="architecture-more-menu">
               <Link href="/context/prefs" className="btn" onClick={closeMore}>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/run/copy-button";
 import { TraceCellView, type TraceDensity } from "@/components/run/trace-cell";
 import { TraceSpineView } from "@/components/run/trace-spine";
@@ -45,6 +45,27 @@ export function TraceView() {
   const selectRun = useGraphStore((s) => s.selectRun);
   const lastTalkMutation = useGraphStore((s) => s.lastTalkMutation);
   const [density, setDensity] = useState<TraceDensity>("scan");
+  const exportRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && exportRef.current) exportRef.current.open = false;
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        exportRef.current?.open &&
+        !exportRef.current.contains(e.target as Node)
+      ) {
+        exportRef.current.open = false;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
 
   const active = useMemo(
     () => architectures.find((a) => a.id === activeId) ?? architectures[0],
@@ -148,7 +169,7 @@ export function TraceView() {
               className="btn btn-primary"
               title="Copy the human report"
             />
-            <details className="trace-export">
+            <details ref={exportRef} className="trace-export">
               <summary className="btn">Export</summary>
               <div className="trace-export-menu">
                 <CopyButton

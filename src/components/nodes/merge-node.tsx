@@ -36,7 +36,6 @@ export function MergeNode({ data, selected }: NodeProps<MergeNodeType>) {
       subtitle={data.role ?? "Synthesize & judge"}
       status={data.status}
       selected={selected}
-      showSource={false}
     >
       {snippet ? <div className="prism-node-snippet">{snippet}</div> : null}
       <div className="prism-node-telemetry">

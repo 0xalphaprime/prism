@@ -215,14 +215,15 @@
 .trace-density .btn {
   border: none;
   background: transparent;
-  padding: 0.22rem 0.54rem;
+  color: var(--ink-soft);
+  padding: 0.24rem 0.6rem;
   font-size: 0.74rem;
 }
 
 .trace-density .btn.btn-accent {
-  background: var(--bg-node);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-weight: 600;
 }
 
 .trace-export {
