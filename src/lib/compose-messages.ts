@@ -269,6 +269,9 @@ export function estimateCostUsd(
   } else if (m.includes("claude") && m.includes("haiku")) {
     inPerM = 0.8;
     outPerM = 4;
+  } else if (m.includes("gemini-4-neon")) {
+    inPerM = 3;
+    outPerM = 15;
   }
   return (tokensIn * inPerM + tokensOut * outPerM) / 1_000_000;
 }

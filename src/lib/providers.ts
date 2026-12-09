@@ -3,7 +3,13 @@
  * Node.model stores a ModelRef string: `provider:modelId`
  */
 
-export type ProviderId = "openai" | "anthropic" | "xai" | "openrouter" | "ollama";
+export type ProviderId =
+  | "openai"
+  | "anthropic"
+  | "google"
+  | "xai"
+  | "openrouter"
+  | "ollama";
 
 export type ModelRef = `${ProviderId}:${string}`;
 
@@ -50,6 +56,15 @@ export const PROVIDERS: ProviderMeta[] = [
     /** Also accepted: ANTHROPIC_CURSOR_API (your ~/.env name) */
     defaultBaseUrl: "https://api.anthropic.com",
     notes: "Direct Anthropic Messages API (ANTHROPIC_API_KEY or ANTHROPIC_CURSOR_API)",
+  },
+  {
+    id: "google",
+    label: "Google (Gemini)",
+    baseUrlEnv: "GOOGLE_BASE_URL",
+    apiKeyEnv: "GEMINI_API_KEY",
+    /** Also accepted: GOOGLE_API_KEY */
+    defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    notes: "Direct Google Gemini OpenAI-compatible API (GEMINI_API_KEY or GOOGLE_API_KEY)",
   },
   {
     id: "openrouter",
@@ -153,6 +168,12 @@ const CURATED_MODEL_OPTIONS: ModelOption[] = [
     tier: "cheap",
   },
   {
+    ref: "google:gemini-4-neon",
+    label: "Gemini 4 Neon",
+    provider: "google",
+    tier: "standard",
+  },
+  {
     ref: "openrouter:openai/gpt-5.6-sol",
     label: "GPT-5.6 Sol (via OR)",
     provider: "openrouter",
@@ -207,6 +228,12 @@ const CURATED_MODEL_OPTIONS: ModelOption[] = [
     tier: "standard",
   },
   {
+    ref: "openrouter:google/gemini-4-neon",
+    label: "Gemini 4 Neon (via OR)",
+    provider: "openrouter",
+    tier: "standard",
+  },
+  {
     ref: "openrouter:google/gemini-2.0-flash-001",
     label: "Gemini 2.0 Flash (via OR)",
     provider: "openrouter",
@@ -228,6 +255,7 @@ export const MODEL_OPTIONS: ModelOption[] = withEnvModel(
 export const DEFAULT_MODEL_BY_PROVIDER: Record<ProviderId, ModelRef> = {
   openai: "openai:gpt-4o-mini",
   anthropic: "anthropic:claude-haiku-4-5-20251001",
+  google: "google:gemini-4-neon",
   xai: "xai:grok-3-mini",
   openrouter: "openrouter:openai/gpt-4o-mini",
   ollama: PRIMARY_MODEL,
@@ -242,6 +270,7 @@ const REMAP_TO_OPENROUTER: Record<string, ModelRef> = {
   "anthropic:claude-opus-5": "openrouter:anthropic/claude-opus-5",
   "anthropic:claude-sonnet-4-5": "openrouter:anthropic/claude-sonnet-4",
   "anthropic:claude-haiku-4-5-20251001": "openrouter:anthropic/claude-haiku-4.5",
+  "google:gemini-4-neon": "openrouter:google/gemini-4-neon",
   "xai:grok-4.6": "openrouter:x-ai/grok-4.6",
   "xai:grok-3-mini": "openrouter:x-ai/grok-3-mini",
   "xai:grok-2-latest": "openrouter:x-ai/grok-3-mini",
