@@ -1,0 +1,800 @@
+/* ==========================================================================
+   Optical Graph Canvas, Differentiated Node Silhouettes, Semantic Edges
+   ========================================================================== */
+
+.canvas-surface {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 44%, rgba(255, 255, 255, 0.025), transparent 72%),
+    var(--bg);
+}
+
+/* ── React Flow Overrides ── */
+.react-flow__background {
+  background-color: transparent;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__edge-path {
+  stroke: var(--edge);
+  stroke-width: 1.5;
+  transition: stroke 160ms ease, stroke-width 160ms ease;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* Semantic edge classes applied by FlowCanvas */
+.react-flow__edge.edge-context .react-flow__edge-path {
+  stroke: rgba(232, 230, 222, 0.34);
+  stroke-dasharray: 3 4;
+  stroke-width: 1.35;
+}
+
+.react-flow__edge.edge-router .react-flow__edge-path {
+  stroke: rgba(217, 155, 56, 0.45);
+  stroke-width: 1.5;
+}
+
+.react-flow__edge.edge-agent .react-flow__edge-path {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.6;
+}
+
+.react-flow__edge.edge-active .react-flow__edge-path {
+  stroke: var(--tone-agent-hot);
+  stroke-width: 2.25;
+  filter: drop-shadow(0 0 6px rgba(78, 240, 149, 0.5));
+}
+
+.react-flow__edge.edge-done .react-flow__edge-path {
+  stroke: rgba(240, 240, 236, 0.5);
+  stroke-width: 1.75;
+}
+
+/* ── Base Prism Node Architecture ── */
+.prism-node {
+  position: relative;
+  width: 236px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-node);
+  color: var(--ink);
+  padding: 0.62rem 0.76rem 0.66rem 0.88rem;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 120ms ease;
+}
+
+/* Left spectral index bar instead of a uniform top stripe */
+.prism-node::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--node-tone, var(--ink-faint));
+  opacity: 0.92;
+}
+
+.prism-node:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.react-flow__node.selected .prism-node {
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 14px 36px rgba(0, 0, 0, 0.58);
+}
+
+/* ── Node Kind Silhouettes ── */
+
+/* 1. Context Hub — Compact warm-alabaster intake rail */
+.prism-node.tone-context {
+  --node-tone: var(--tone-context);
+  width: 224px;
+  background: #17191e;
+  border-style: dashed;
+  border-color: rgba(232, 230, 222, 0.26);
+}
+
+/* Context Source — Pill-like compact input cartridge */
+.prism-node.context-source-node {
+  --node-tone: var(--tone-context);
+  width: 196px;
+  padding: 0.48rem 0.66rem 0.52rem 0.78rem;
+  border-radius: 999px;
+  border-style: solid;
+  border-color: rgba(232, 230, 222, 0.22);
+  background: #15171c;
+}
+
+.prism-node.context-source-node::before {
+  left: 8px;
+  top: 50%;
+  bottom: auto;
+  height: 14px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+}
+
+.prism-node.context-source-node .prism-node-label {
+  font-size: 0.88rem;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 500;
+}
+
+/* 2. Router (Split) — Compact amber-ochre junction bar */
+.prism-node.tone-router {
+  --node-tone: var(--tone-router);
+  width: 198px;
+  padding: 0.52rem 0.7rem 0.56rem 0.84rem;
+  border-color: rgba(217, 155, 56, 0.34);
+  background: linear-gradient(180deg, rgba(217, 155, 56, 0.07) 0%, var(--bg-node) 100%);
+}
+
+/* 3. Agent — Precision specialist instrument card */
+.prism-node.tone-agent {
+  --node-tone: var(--tone-agent);
+  width: 242px;
+}
+
+/* 4. Merge (Judge) — Wider synthesis plinth with warm prism gold double-hairline */
+.prism-node.tone-merge {
+  --node-tone: var(--tone-merge);
+  width: 264px;
+  border-color: rgba(230, 200, 92, 0.4);
+  background: linear-gradient(180deg, rgba(230, 200, 92, 0.08) 0%, #191b20 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(230, 200, 92, 0.28),
+    0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Node Execution Status States ── */
+@keyframes prism-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(78, 240, 149, 0.55),
+      0 10px 30px rgba(47, 214, 123, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(78, 240, 149, 0.9),
+      0 12px 36px rgba(47, 214, 123, 0.3);
+  }
+}
+
+.prism-node.status-running {
+  border-color: var(--tone-agent-hot);
+  animation: prism-pulse 1.5s ease-in-out infinite;
+}
+
+.prism-node.status-done {
+  border-color: rgba(240, 240, 236, 0.26);
+}
+
+.prism-node.status-error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px rgba(229, 89, 79, 0.45), 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Node Typography & Internals ── */
+.prism-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.2rem;
+}
+
+.prism-node-kind {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--node-tone, var(--ink-faint));
+}
+
+.prism-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.59rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-faint);
+}
+
+.prism-status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.prism-status.status-running {
+  color: var(--tone-agent-hot);
+}
+
+.prism-status.status-done {
+  color: var(--ok);
+}
+
+.prism-status.status-error {
+  color: var(--danger);
+}
+
+.prism-node-label {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  line-height: 1.22;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prism-node-sub {
+  margin-top: 0.26rem;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.prism-node-snippet {
+  margin-top: 0.42rem;
+  padding: 0.34rem 0.48rem;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
+  color: var(--ink);
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.prism-node-telemetry {
+  margin-top: 0.48rem;
+  padding-top: 0.36rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.64rem;
+  color: var(--ink-faint);
+}
+
+.prism-node-telemetry-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prism-node-telemetry-stat {
+  flex-shrink: 0;
+  color: var(--ink-soft);
+}
+
+.prism-node-meta {
+  margin-top: 0.32rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Handles ── */
+.prism-handle {
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid var(--bg) !important;
+  background: var(--ink-soft) !important;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.prism-handle:hover {
+  transform: scale(1.25);
+  background: var(--ink) !important;
+}
+
+/* ── Context Hub & Context Source Popovers ── */
+.context-hub-compact,
+.context-source-compact {
+  margin-top: 0.3rem;
+}
+
+.context-source-footer-wrap {
+  position: relative;
+  margin-top: 0.36rem;
+}
+
+.context-source-footer {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+  padding: 0.18rem 0.42rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.context-source-footer:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.context-source-popover {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.35rem);
+  z-index: 30;
+  width: 240px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  padding: 0.5rem;
+  display: grid;
+  gap: 0.38rem;
+}
+
+.context-source-popover-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+.context-source-popover-empty {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+}
+
+.context-source-popover-link {
+  font-size: 0.74rem;
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+/* ── Channel & Airtable Intake (shared between nodes & /context) ── */
+.channel-intake {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.channel-attach-btn {
+  width: fit-content;
+}
+
+.channel-file-input {
+  display: none;
+}
+
+.channel-url-row {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.channel-url-row input,
+.channel-notes-input,
+.context-slash-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-node);
+  color: var(--ink);
+  padding: 0.38rem 0.55rem;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.channel-notes-input {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.channel-intake-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+}
+
+.channel-intake-error {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #f49b94;
+}
+
+.context-intake-slash {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.context-slash-results {
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  display: grid;
+  gap: 0.2rem;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.context-slash-item {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  padding: 0.35rem 0.45rem;
+  display: grid;
+  gap: 0.1rem;
+  cursor: pointer;
+}
+
+.context-slash-item:hover {
+  background: var(--bg-hover);
+}
+
+.context-slash-title {
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.context-slash-kind,
+.context-slash-meta {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  color: var(--ink-faint);
+}
+
+.context-slash-empty {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+}
+
+.airtable-intake {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.airtable-record-all {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.airtable-record-list {
+  display: grid;
+  gap: 0.3rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.airtable-record-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.28rem 0.38rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.airtable-record-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+}
+
+/* ── Floating Add Tile Menu ── */
+.add-tile-menu {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 25;
+}
+
+.add-tile-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  padding: 0.38rem 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.add-tile-fab:hover {
+  background: var(--bg-hover);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.add-tile-fab-icon {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.add-tile-panel {
+  margin-top: 0.45rem;
+  width: min(440px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 13rem);
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  padding: 0.95rem 1rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.add-tile-header h2 {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 500;
+}
+
+.add-tile-header p,
+.add-tile-note {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.add-tile-section {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.add-tile-section h3 {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+.add-tile-preset-group {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.add-tile-preset-kind {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.add-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.add-tile-preset-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+}
+
+.add-tile-option {
+  flex: 1 1 auto;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-node);
+  padding: 0.48rem 0.58rem;
+  display: grid;
+  gap: 0.14rem;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.add-tile-option:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-hover);
+}
+
+.add-tile-option strong {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.add-tile-option span {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  line-height: 1.3;
+}
+
+.add-tile-preset-delete {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-node);
+  color: var(--ink-faint);
+  padding: 0 0.42rem;
+  cursor: pointer;
+}
+
+.add-tile-preset-delete:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ── Floating Selection Chip ── */
+.selection-chip {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.48rem 0.62rem 0.48rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: rgba(22, 24, 28, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  max-width: calc(100vw - 2rem);
+}
+
+.selection-chip-copy {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.selection-chip-kind {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.selection-chip-label {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.selection-chip-hint {
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.selection-chip-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+/* ── Canvas Controls & MiniMap ── */
+.prism-controls {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius-sm) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.prism-controls button {
+  background: var(--bg-elevated) !important;
+  color: var(--ink-soft) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+.prism-controls button:hover {
+  background: var(--bg-hover) !important;
+  color: var(--ink) !important;
+}
+
+.prism-controls button svg {
+  fill: currentColor !important;
+}
+
+.prism-map-toggle {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 10;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--ink-soft);
+  padding: 0.28rem 0.58rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+}
+
+.prism-map-toggle:hover {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.prism-minimap {
+  background: var(--bg-panel) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius) !important;
+  bottom: 2.8rem !important;
+  right: 0.85rem !important;
+}
+
+@media (max-width: 720px) {
+  .selection-chip-hint {
+    display: none;
+  }
+}

@@ -1,0 +1,492 @@
+/* ==========================================================================
+   Trace Report — Sticky Outline Rail, Formatted Prose Cells, Final Crown
+   ========================================================================== */
+
+.trace-layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  min-height: calc(100dvh - 50px);
+}
+
+.trace-rail {
+  border-right: 1px solid var(--line);
+  background: var(--bg-panel);
+  padding: 1.1rem 0.9rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  position: sticky;
+  top: 0;
+  max-height: calc(100dvh - 50px);
+  overflow-y: auto;
+}
+
+.trace-rail h2 {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.18rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.trace-rail-block {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.trace-run-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.38rem;
+}
+
+.runs-empty {
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+.runs-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  padding: 0.55rem 0.68rem;
+  display: grid;
+  gap: 0.16rem;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.runs-item:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-node);
+}
+
+.runs-item.is-active {
+  border-color: rgba(240, 240, 236, 0.45);
+  background: var(--bg-node);
+}
+
+.runs-item-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.runs-item-meta {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  color: var(--ink-faint);
+}
+
+.runs-item-prompt {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Sticky Graph Spine inside Rail ── */
+.trace-spine {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.trace-spine-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.18rem;
+}
+
+.trace-spine-line {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.trace-spine-arrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.trace-spine-jump {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  padding: 0.26rem 0.42rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.trace-spine-jump:hover {
+  background: var(--bg-node);
+  border-color: var(--line);
+}
+
+.trace-spine-label {
+  font-size: 0.78rem;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trace-spine-kind {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+/* ── Main Trace Column ── */
+.trace-main {
+  padding: 1.45rem 1.8rem 3.5rem;
+  max-width: 960px;
+  width: 100%;
+  display: grid;
+  gap: 1.2rem;
+  align-content: start;
+}
+
+.trace-main-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.trace-main-header h1 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.trace-live-note {
+  margin: 0.45rem 0 0;
+  padding: 0.35rem 0.58rem;
+  border-radius: 4px;
+  border: 1px solid rgba(47, 214, 123, 0.28);
+  background: var(--ok-soft);
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+.trace-main-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.trace-density {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  gap: 2px;
+}
+
+.trace-density .btn {
+  border: none;
+  background: transparent;
+  padding: 0.22rem 0.54rem;
+  font-size: 0.74rem;
+}
+
+.trace-density .btn.btn-accent {
+  background: var(--bg-node);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.trace-export {
+  position: relative;
+}
+
+.trace-export > summary {
+  list-style: none;
+}
+
+.trace-export > summary::-webkit-details-marker {
+  display: none;
+}
+
+.trace-export-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  z-index: 30;
+  min-width: 13.5rem;
+  padding: 0.42rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 0.28rem;
+}
+
+.trace-export-menu .btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+/* ── Trace Cells ── */
+.trace-cells {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.trace-cell {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  padding: 1rem 1.15rem;
+  display: grid;
+  gap: 0.65rem;
+  position: relative;
+}
+
+.trace-cell.is-final {
+  border-color: rgba(230, 200, 92, 0.44);
+  background: linear-gradient(180deg, rgba(230, 200, 92, 0.06) 0%, var(--bg-elevated) 100%);
+  box-shadow: inset 0 1px 0 rgba(230, 200, 92, 0.28);
+}
+
+.trace-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.trace-cell-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.trace-cell-step {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.trace-cell-identity h2 {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.trace-cell-crown {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tone-merge);
+  padding: 0.12rem 0.44rem;
+  border-radius: 4px;
+  background: var(--tone-merge-soft);
+  border: 1px solid rgba(230, 200, 92, 0.35);
+}
+
+.trace-cell-status {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-soft);
+}
+
+.trace-cell-status.status-done {
+  color: var(--ok);
+}
+
+.trace-cell-status.status-running {
+  color: var(--tone-agent-hot);
+}
+
+.trace-cell-status.status-error {
+  color: var(--danger);
+}
+
+.trace-cell-head-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+/* Mono telemetry ribbon */
+.trace-cell-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.32rem 0.58rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+}
+
+.trace-cell-metrics {
+  color: var(--ink-faint);
+}
+
+.trace-cell-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.trace-chip {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.67rem;
+  padding: 0.16rem 0.46rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg-node);
+  color: var(--ink-soft);
+}
+
+.trace-chip.is-keep {
+  color: var(--ok);
+  border-color: rgba(47, 214, 123, 0.32);
+  background: var(--ok-soft);
+}
+
+.trace-chip.is-warn {
+  color: var(--warn);
+  border-color: rgba(217, 155, 56, 0.35);
+  background: var(--warn-soft);
+}
+
+.trace-chip.is-fail {
+  color: #f49b94;
+  border-color: rgba(229, 89, 79, 0.4);
+  background: var(--danger-soft);
+}
+
+/* Formatted prose output + raw pre option */
+.trace-cell-output {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0.85rem 1rem;
+  max-width: 72ch;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.62;
+}
+
+.trace-cell-output-raw {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.trace-cell-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.trace-exhaust {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+
+.trace-exhaust summary {
+  cursor: pointer;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.trace-exhaust pre {
+  margin: 0.45rem 0 0;
+  padding: 0.65rem 0.78rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  color: var(--ink-soft);
+}
+
+.trace-ingest-msg {
+  margin-top: 0.5rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.trace-ingest-role {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent-strong);
+}
+
+.trace-copy-footer {
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+}
+
+@media (max-width: 860px) {
+  .trace-layout {
+    grid-template-columns: 1fr;
+  }
+  .trace-rail {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .trace-main {
+    padding: 1.15rem 1rem 2.5rem;
+  }
+}

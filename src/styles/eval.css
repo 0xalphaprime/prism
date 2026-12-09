@@ -1,0 +1,444 @@
+/* ==========================================================================
+   Eval Workbench — Collapsible Queue, Comparison Matrix, Score Bars & Lift
+   ========================================================================== */
+
+.eval-workspace {
+  max-width: 1180px;
+}
+
+.eval-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+}
+
+/* Collapsible setup drawer once an experiment is live */
+.eval-setup-drawer {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.eval-setup-drawer > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1.05rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 1px solid transparent;
+}
+
+.eval-setup-drawer[open] > summary {
+  border-bottom-color: var(--line);
+}
+
+.eval-setup-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.eval-setup-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eval-setup-body {
+  padding: 1rem 1.05rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+/* Eval Cards */
+.eval-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  padding: 1rem 1.15rem;
+  display: grid;
+  gap: 0.72rem;
+}
+
+.eval-card h2 {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.16rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.eval-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.eval-card-id {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.eval-flow-prompt {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+/* Forms & Setup */
+.eval-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.eval-queue-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.eval-arch-picks,
+.eval-card-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.eval-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-node);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.eval-check:has(input:checked) {
+  border-color: rgba(122, 167, 255, 0.5);
+  background: var(--eval-soft);
+  color: var(--ink);
+}
+
+.eval-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.eval-upload {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.eval-file-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.eval-file-btn {
+  cursor: pointer;
+}
+
+.eval-import {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  padding: 0.75rem 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.eval-import-kicker {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+.eval-import-input {
+  width: 100%;
+  min-height: 4.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-node);
+  color: var(--ink);
+  padding: 0.5rem 0.65rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.76rem;
+  resize: vertical;
+  outline: none;
+}
+
+.eval-import-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.eval-disk-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.eval-pending {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--eval-accent);
+}
+
+.eval-error {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(229, 89, 79, 0.4);
+  background: var(--danger-soft);
+  color: #f49b94;
+  font-size: 0.82rem;
+}
+
+/* ── Winner & Decision Banner ── */
+.eval-winner-line {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.eval-decision {
+  margin: 0;
+  padding: 0.65rem 0.9rem 0.65rem 1.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: grid;
+  gap: 0.28rem;
+  font-size: 0.83rem;
+  color: var(--ink-soft);
+}
+
+/* ── Comparison Matrix Columns ── */
+.eval-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+}
+
+.eval-flow-col {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 0.85rem 0.95rem;
+  display: grid;
+  gap: 0.62rem;
+  align-content: start;
+}
+
+.eval-flow-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.eval-flow-col-head strong {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.eval-tags {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.63rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-faint);
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg-node);
+}
+
+/* Score meters & signed lift badge */
+.eval-metrics-grid {
+  display: grid;
+  gap: 0.42rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+}
+
+.eval-score-row {
+  display: grid;
+  grid-template-columns: 3.8rem minmax(0, 1fr) 2.7rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+}
+
+.eval-score-label {
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+.eval-score-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.eval-score-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--eval-accent);
+}
+
+.eval-score-fill.is-revised {
+  background: var(--ok);
+}
+
+.eval-score-val {
+  text-align: right;
+  color: var(--ink);
+}
+
+.eval-lift-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+}
+
+.eval-lift-badge {
+  padding: 0.12rem 0.46rem;
+  border-radius: 4px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  background: var(--bg-node);
+}
+
+.eval-lift-badge.is-pos {
+  color: var(--ok);
+  border-color: rgba(47, 214, 123, 0.35);
+  background: var(--ok-soft);
+}
+
+.eval-lift-badge.is-neg {
+  color: #f49b94;
+  border-color: rgba(229, 89, 79, 0.4);
+  background: var(--danger-soft);
+}
+
+.eval-hop-block {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.eval-hop-kicker {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+.eval-flow-hop {
+  margin: 0;
+  padding: 0.62rem 0.72rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  max-height: 18rem;
+  overflow-y: auto;
+  color: var(--ink);
+}
+
+/* Before / After pairs */
+.eval-pair {
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+.eval-pair-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.eval-pair-body h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.eval-pair-body pre {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.eval-history-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+@media (max-width: 760px) {
+  .eval-pair-body {
+    grid-template-columns: 1fr;
+  }
+}

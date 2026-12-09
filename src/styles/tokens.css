@@ -1,0 +1,307 @@
+:root {
+  /* Optical Instrument / Cybernetic Bench — Matte Carbon Surfaces */
+  --bg: #0b0c0e;
+  --bg-panel: #111316;
+  --bg-elevated: #16181c;
+  --bg-node: #1b1e24;
+  --bg-hover: #22262e;
+
+  /* Ink — High-contrast warm alabaster & calibrated steel */
+  --ink: #f0f0ec;
+  --ink-soft: #9da3ae;
+  --ink-faint: #676e7a;
+
+  /* Hairlines & optical grid */
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.17);
+  --edge: rgba(255, 255, 255, 0.28);
+  --grid-dot: rgba(255, 255, 255, 0.11);
+
+  /* High-contrast monochrome primary CTA */
+  --cta-bg: #f0f0ec;
+  --cta-ink: #0b0c0e;
+  --cta-hover: #ffffff;
+
+  /* Optical signal accent (focus rings, links, Eval mode — never garish) */
+  --accent: #7aa7ff;
+  --accent-soft: rgba(122, 167, 255, 0.14);
+  --accent-strong: #a3c2ff;
+
+  /* Non-overlapping semantic spectral accents */
+  --tone-context: #e8e6de;
+  --tone-context-soft: rgba(232, 230, 222, 0.12);
+  --tone-router: #d99b38;
+  --tone-router-soft: rgba(217, 155, 56, 0.15);
+  --tone-agent: #2fd67b;
+  --tone-agent-hot: #4ef095;
+  --tone-agent-soft: rgba(47, 214, 123, 0.14);
+  --tone-merge: #e6c85c;
+  --tone-merge-soft: rgba(230, 200, 92, 0.15);
+
+  /* Legacy aliases preserved for compatibility with non-overlapping values */
+  --agent-green: var(--tone-agent);
+  --agent-green-soft: var(--tone-agent-soft);
+  --judge-yellow: var(--tone-merge);
+  --judge-yellow-soft: var(--tone-merge-soft);
+
+  /* Mode & state semantics */
+  --eval-accent: #7aa7ff;
+  --eval-soft: rgba(122, 167, 255, 0.14);
+  --board-accent: #c9a7ff;
+  --board-soft: rgba(201, 167, 255, 0.14);
+  --ok: #2fd67b;
+  --ok-soft: rgba(47, 214, 123, 0.14);
+  --warn: #d99b38;
+  --warn-soft: rgba(217, 155, 56, 0.14);
+  --danger: #e5594f;
+  --danger-soft: rgba(229, 89, 79, 0.14);
+
+  /* Instrument geometry & elevation */
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+pre,
+kbd,
+.mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Subtle dark scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+/* Shared Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-node);
+  color: var(--ink);
+  padding: 0.34rem 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--bg-hover);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Primary monochrome high-contrast CTA */
+.btn-primary {
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: var(--cta-ink);
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--cta-hover);
+  border-color: var(--cta-hover);
+  color: var(--cta-ink);
+}
+
+/* Secondary emphasized button (tactile hairline + elevated luminance) */
+.btn-accent {
+  background: rgba(240, 240, 236, 0.1);
+  border-color: rgba(240, 240, 236, 0.28);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: rgba(240, 240, 236, 0.16);
+  border-color: rgba(240, 240, 236, 0.45);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+.btn-danger {
+  border-color: rgba(229, 89, 79, 0.35);
+  color: #f49b94;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.btn-icon {
+  padding: 0.26rem 0.5rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85rem;
+}
+
+.btn-sm {
+  padding: 0.24rem 0.54rem;
+  font-size: 0.74rem;
+}
+
+/* Shared Kickers, Help Copy, and Form Fields */
+.sheet-kicker {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.sheet-help {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.sheet-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.32rem;
+  margin-top: 0.7rem;
+  min-width: 0;
+}
+
+.field > span {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.field input:not([type="checkbox"]):not([type="radio"]),
+.field textarea,
+.field select {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-node);
+  color: var(--ink);
+  padding: 0.44rem 0.62rem;
+  font-size: 0.85rem;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.field input:not([type="checkbox"]):not([type="radio"]):focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field-hint {
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+  line-height: 1.45;
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.field-checkbox input {
+  margin-top: 0.2rem;
+  accent-color: var(--cta-bg);
+}
+
+.field-checkbox:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
