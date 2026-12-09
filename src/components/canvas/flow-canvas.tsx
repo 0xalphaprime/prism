@@ -15,7 +15,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { nodeTypes } from "@/components/nodes";
 import type { PrismNodeData } from "@/lib/types";
 import { useGraphStore } from "@/store/graph-store";
@@ -38,11 +38,19 @@ function useNarrowViewport() {
   return narrow;
 }
 
+function minimapNodeColor(node: Node) {
+  const kind = (node.data as PrismNodeData | undefined)?.kind;
+  if (kind === "context" || kind === "context-source") return "#6e6d68";
+  if (kind === "router") return "#d99b38";
+  if (kind === "agent") return "#2fd67b";
+  if (kind === "merge") return "#e6c85c";
+  return "#3a3f4a";
+}
+
 /** MiniMap eats phone canvas — collapsed by default under 900px, toggle to peek. */
 function CanvasMapChrome() {
   const narrow = useNarrowViewport();
   const [mapOpen, setMapOpen] = useState(false);
-  // null = not measured yet — keep map off to avoid a phone flash
   const showMap = narrow === false || mapOpen;
   const showToggle = narrow === true;
 
@@ -52,8 +60,8 @@ function CanvasMapChrome() {
         <MiniMap
           className="prism-minimap"
           nodeStrokeWidth={2}
-          nodeColor="#2a2a2a"
-          maskColor="rgba(0,0,0,0.55)"
+          nodeColor={minimapNodeColor}
+          maskColor="rgba(11, 12, 14, 0.72)"
           pannable
           zoomable
         />
@@ -125,6 +133,35 @@ export function FlowCanvas() {
   const onReconnect = useGraphStore((s) => s.onReconnect);
   const selectNode = useGraphStore((s) => s.selectNode);
 
+  const styledEdges = useMemo(() => {
+    const byId = new Map(nodes.map((n) => [n.id, n.data]));
+    return edges.map((edge) => {
+      const src = byId.get(edge.source);
+      const tgt = byId.get(edge.target);
+      const isRunning = src?.status === "running" || tgt?.status === "running";
+      const isDone = src?.status === "done" && tgt?.status === "done";
+      const isContext =
+        src?.kind === "context" || src?.kind === "context-source";
+      const isRouter = src?.kind === "router";
+
+      const cls = isRunning
+        ? "edge-active"
+        : isContext
+          ? "edge-context"
+          : isDone
+            ? "edge-done"
+            : isRouter
+              ? "edge-router"
+              : "edge-agent";
+
+      return {
+        ...edge,
+        animated: isRunning,
+        className: cls,
+      };
+    });
+  }, [edges, nodes]);
+
   const onNodeDoubleClick = useCallback<NodeMouseHandler>(
     (_event, node) => {
       selectNode(node.id);
@@ -144,7 +181,7 @@ export function FlowCanvas() {
     <div className="canvas-surface">
       <ReactFlow
         nodes={nodes}
-        edges={edges}
+        edges={styledEdges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
@@ -166,7 +203,6 @@ export function FlowCanvas() {
         defaultEdgeOptions={{
           type: "smoothstep",
           animated: false,
-          style: { stroke: "var(--edge)", strokeWidth: 1.5 },
         }}
         colorMode="dark"
         minZoom={0.25}
@@ -176,8 +212,8 @@ export function FlowCanvas() {
         <ApplyLayoutRevision />
         <Background
           variant={BackgroundVariant.Dots}
-          gap={22}
-          size={1.15}
+          gap={24}
+          size={1.1}
           color="var(--grid-dot)"
         />
         <Controls className="prism-controls" showInteractive={false} />

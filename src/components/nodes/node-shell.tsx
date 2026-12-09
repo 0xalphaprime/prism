@@ -12,6 +12,14 @@ const KIND_TONE: Record<NodeKind, string> = {
   merge: "tone-merge",
 };
 
+const KIND_LABEL: Record<NodeKind, string> = {
+  context: "Context Hub",
+  "context-source": "Source",
+  agent: "Agent",
+  router: "Split",
+  merge: "Judge",
+};
+
 type NodeShellProps = {
   kind: NodeKind;
   label: string;
@@ -41,7 +49,7 @@ export function NodeShell({
         <Handle type="target" position={Position.Top} className="prism-handle" />
       ) : null}
       <div className="prism-node-top">
-        <span className="prism-node-kind">{kind}</span>
+        <span className="prism-node-kind">{KIND_LABEL[kind]}</span>
         <span className={`prism-status status-${status}`}>{status}</span>
       </div>
       <h3 className="prism-node-label">{label}</h3>
