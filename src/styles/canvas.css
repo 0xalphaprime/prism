@@ -366,8 +366,8 @@
 .context-source-popover {
   display: none;
   position: absolute;
-  left: 0;
-  top: calc(100% + 0.35rem);
+  left: calc(100% + 0.5rem);
+  top: -0.25rem;
   z-index: 30;
   width: 240px;
   border: 1px solid var(--line-strong);
