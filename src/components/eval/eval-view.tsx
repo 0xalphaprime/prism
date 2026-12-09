@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CopyButton } from "@/components/run/copy-button";
 import { EvalCardFlow } from "@/components/eval/eval-card-flow";
+import { CopyButton } from "@/components/run/copy-button";
 import { activeItemId, experimentItemIds, focusExperiment } from "@/lib/eval/focus";
 import {
   experimentToCausalJsonl,
@@ -62,9 +62,15 @@ function downloadText(filename: string, text: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
-function findItem(catalog: Catalog | null, evalSetId: string, itemId?: string): EvalItem | undefined {
+function findItem(
+  catalog: Catalog | null,
+  evalSetId: string,
+  itemId?: string,
+): EvalItem | undefined {
   if (!itemId) return undefined;
-  return catalog?.sets.find((s) => s.id === evalSetId)?.items.find((row) => row.id === itemId);
+  return catalog?.sets
+    .find((s) => s.id === evalSetId)
+    ?.items.find((row) => row.id === itemId);
 }
 
 export function EvalView() {
@@ -74,7 +80,9 @@ export function EvalView() {
   const [experiment, setExperiment] = useState<ExperimentRecord | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [evalSetId, setEvalSetId] = useState("prime-leftovers.v1");
-  const [archs, setArchs] = useState<EvalArchitectureId[]>([...EVAL_ARCHITECTURE_IDS]);
+  const [archs, setArchs] = useState<EvalArchitectureId[]>([
+    ...EVAL_ARCHITECTURE_IDS,
+  ]);
   const [reps, setReps] = useState(1);
   const [temperature, setTemperature] = useState("0.4");
   const [busy, setBusy] = useState(false);
@@ -138,7 +146,11 @@ export function EvalView() {
     if (!experiment || !itemId) return null;
     return focusExperiment(experiment, itemId);
   }, [experiment, itemId]);
-  const currentItem = findItem(catalog, experiment?.evalSetId ?? evalSetId, itemId);
+  const currentItem = findItem(
+    catalog,
+    experiment?.evalSetId ?? evalSetId,
+    itemId,
+  );
 
   const refreshCatalog = async () => {
     const catalogRes = await fetch("/api/eval/sets");
@@ -190,7 +202,9 @@ export function EvalView() {
     try {
       const data = await postItem({ diskId });
       await refreshCatalog();
-      setImportNote(`Queued ${data.item?.id ?? diskId}. Create experiment to run it.`);
+      setImportNote(
+        `Queued ${data.item?.id ?? diskId}. Create experiment to run it.`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -219,7 +233,9 @@ export function EvalView() {
       const data = await postItem(parsed);
       await refreshCatalog();
       setImportText("");
-      setImportNote(`Imported ${data.item?.id ?? "item"}. Create experiment to run it.`);
+      setImportNote(
+        `Imported ${data.item?.id ?? "item"}. Create experiment to run it.`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -261,7 +277,9 @@ export function EvalView() {
 
   const create = async () => {
     if (!pendingItemIds.length) {
-      setError("Import a signed JSON first — this run is only the cards you upload.");
+      setError(
+        "Import a signed JSON first — this run is only the cards you upload.",
+      );
       return;
     }
     setBusy(true);
@@ -301,7 +319,9 @@ export function EvalView() {
   };
 
   const stepOnce = async (id: string) => {
-    const res = await fetch(`/api/eval/experiments/${id}/step`, { method: "POST" });
+    const res = await fetch(`/api/eval/experiments/${id}/step`, {
+      method: "POST",
+    });
     const data = (await res.json()) as {
       record?: ExperimentRecord;
       stepped?: boolean;
@@ -354,31 +374,122 @@ export function EvalView() {
     setImportNote(null);
   };
 
-  const progressLine = progress ? (
-    <p className="sheet-help">
-      {itemId ? `${itemId} · ` : ""}
-      {progress.done}/{progress.total} cells
-      {progress.errors ? ` · ${progress.errors} error` : ""}
-      {experiment ? ` · ${experiment.status}` : ""}
-    </p>
-  ) : null;
+  const progressText = progress
+    ? `${itemId ? `${itemId} · ` : ""}${progress.done}/${progress.total} cells${progress.errors ? ` · ${progress.errors} err` : ""}${experiment ? ` · ${experiment.status}` : ""}`
+    : null;
 
   return (
     <div className="page-workspace eval-workspace">
       <header className="page-workspace-header">
         <div>
-          <p className="sheet-kicker">Eval mode</p>
-          <h1>One question through three architectures</h1>
+          <p className="sheet-kicker">Eval harness</p>
+          <h1>Compare architectures side by side</h1>
           <p className="sheet-help">
-            Import signed JSON, create the experiment, then run. This page
-            stays empty until you start a queue — finished cards live in
-            History, and you can copy each card’s output and exhaust from
-            there.
+            Queue signed evaluation cards, run across architectures, and compare
+            first-pass vs. revised lift.
           </p>
         </div>
         <div className="eval-header-actions">
+          {experiment && !running && (progress?.pending ?? 0) > 0 ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => void runAll()}
+            >
+              Run experiment
+            </button>
+          ) : null}
+          {running ? (
+            <button
+              type="button"
+              className="btn btn-accent"
+              onClick={() => {
+                pauseRef.current = true;
+              }}
+            >
+              Pause after cell
+            </button>
+          ) : null}
+          {focused ? (
+            <details className="trace-export">
+              <summary className="btn">Export</summary>
+              <div className="trace-export-menu">
+                <CopyButton label="Copy report" text={report} />
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    downloadText(
+                      `${slug}.prism.experiment.md`,
+                      report,
+                      "text/markdown",
+                    )
+                  }
+                >
+                  Markdown report
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    downloadText(
+                      `${slug}.prism.scores.csv`,
+                      experimentToCsv(focused),
+                      "text/csv",
+                    )
+                  }
+                >
+                  CSV matrix
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    downloadText(
+                      `${slug}.prism.experiment.json`,
+                      `${JSON.stringify(focused, null, 2)}\n`,
+                      "application/json",
+                    )
+                  }
+                >
+                  Experiment JSON
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    downloadText(
+                      `${slug}.prism.causal.jsonl`,
+                      experimentToCausalJsonl(focused) || "\n",
+                      "application/jsonl",
+                    )
+                  }
+                >
+                  Causal JSONL
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() =>
+                    downloadText(
+                      `${slug}.prism.train.jsonl`,
+                      experimentToTrainJsonl(focused) || "\n",
+                      "application/jsonl",
+                    )
+                  }
+                >
+                  Training JSONL
+                </button>
+              </div>
+            </details>
+          ) : null}
           {experiment ? (
-            <button type="button" className="btn" onClick={newQueue} disabled={running}>
+            <button
+              type="button"
+              className="btn"
+              onClick={newQueue}
+              disabled={running}
+            >
               New queue
             </button>
           ) : null}
@@ -388,43 +499,42 @@ export function EvalView() {
         </div>
       </header>
 
-      {running ? (
-        <section className="eval-card">
-          <h2>Running</h2>
-          {progressLine}
-          <div className="eval-actions">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                pauseRef.current = true;
-              }}
-            >
-              Pause after cell
-            </button>
-          </div>
-          {error ? <p className="eval-error">{error}</p> : null}
-        </section>
-      ) : (
-        <section className="eval-card">
-          <h2>Queue</h2>
-          <div className="eval-form">
-            <label>
-              Eval set
+      {error ? <p className="eval-error">{error}</p> : null}
+
+      <details className="eval-setup-drawer" open={!experiment && !running}>
+        <summary>
+          <span className="eval-setup-summary-left">
+            <span>Queue &amp; experiment setup</span>
+            {progressText ? (
+              <span className="eval-pending">{progressText}</span>
+            ) : pendingItemIds.length ? (
+              <span className="eval-pending">
+                {pendingItemIds.length} queued
+              </span>
+            ) : null}
+          </span>
+          <span className="sheet-kicker">
+            {experiment ? "Configure" : "Open"}
+          </span>
+        </summary>
+
+        <div className="eval-setup-body">
+          <div className="eval-queue-row">
+            <label className="field">
+              <span>Eval set</span>
               <select
-                className="architecture-select"
                 value={evalSetId}
                 onChange={(e) => setEvalSetId(e.target.value)}
               >
                 {(catalog?.sets ?? []).map((set) => (
                   <option key={set.id} value={set.id}>
-                    Eval set · {set.runnable}/{set.total} ready
+                    {set.id} ({set.runnable}/{set.total} ready)
                   </option>
                 ))}
               </select>
             </label>
-            <label>
-              Reps
+            <label className="field">
+              <span>Reps</span>
               <input
                 type="number"
                 min={1}
@@ -433,39 +543,31 @@ export function EvalView() {
                 onChange={(e) => setReps(Number(e.target.value) || 1)}
               />
             </label>
-            <label>
-              Student temperature
+            <label className="field">
+              <span>Student temperature</span>
               <input
                 value={temperature}
                 onChange={(e) => setTemperature(e.target.value)}
               />
             </label>
           </div>
-          <fieldset className="eval-arch-picks">
-            <legend>Architectures</legend>
-            {(catalog?.architectures ?? []).map((arch) => (
-              <label key={arch.id} className="eval-check">
-                <input
-                  type="checkbox"
-                  checked={archs.includes(arch.id)}
-                  onChange={() => toggleArch(arch.id)}
-                />
-                <span>
-                  <strong>{arch.name}</strong>
-                  <em>{arch.description}</em>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          {selectedSet ? (
-            <p className="sheet-help">
-              Only cards you add below go into this run, in that order.
-              {pendingItemIds.length
-                ? ` ${pendingItemIds.length} queued.`
-                : " Nothing queued yet."}{" "}
-              One card on the floor at a time.
-            </p>
-          ) : null}
+
+          <div className="field">
+            <span>Architectures</span>
+            <div className="eval-arch-picks">
+              {(catalog?.architectures ?? []).map((arch) => (
+                <label key={arch.id} className="eval-check" title={arch.description}>
+                  <input
+                    type="checkbox"
+                    checked={archs.includes(arch.id)}
+                    onChange={() => toggleArch(arch.id)}
+                  />
+                  <span>{arch.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
           <div
             className={`eval-import${dropActive ? " is-drop" : ""}`}
             onDragOver={(e) => {
@@ -480,17 +582,20 @@ export function EvalView() {
             }}
           >
             {(catalog?.diskCards ?? []).length ? (
-              <div className="eval-disk-cards">
+              <div>
                 <p className="eval-import-kicker">
-                  Signed Cards: Already on the machine. Click one or more to add
-                  them to the experiment.
+                  Signed cards on disk — click to queue
                 </p>
-                <div className="eval-card-picks">
+                <div className="eval-card-picks" style={{ marginTop: "0.4rem" }}>
                   {(catalog?.diskCards ?? []).map((id) => (
                     <button
                       key={id}
                       type="button"
-                      className={pendingItemIds.includes(id) ? "btn btn-accent" : "btn"}
+                      className={
+                        pendingItemIds.includes(id)
+                          ? "btn btn-sm btn-accent"
+                          : "btn btn-sm"
+                      }
                       disabled={busy}
                       onClick={() => toggleDiskCard(id)}
                     >
@@ -500,18 +605,19 @@ export function EvalView() {
                 </div>
               </div>
             ) : null}
+
             <div className="eval-upload">
-              <p className="eval-import-kicker">Upload or paste JSON</p>
+              <p className="eval-import-kicker">Upload or paste signed JSON</p>
               <textarea
                 className="eval-import-input"
-                rows={4}
+                rows={3}
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
                 placeholder="Drop .json files here, or paste a signed EvalItem."
                 disabled={busy}
               />
               <div className="eval-import-actions">
-                <label className="btn eval-file-btn">
+                <label className="btn btn-sm eval-file-btn">
                   Choose JSON files
                   <input
                     type="file"
@@ -528,55 +634,56 @@ export function EvalView() {
                 </label>
                 <button
                   type="button"
-                  className="btn"
+                  className="btn btn-sm"
                   disabled={busy || !importText.trim()}
                   onClick={() => void importSigned()}
                 >
                   Import pasted JSON
                 </button>
+                {pendingItemIds.length ? (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-ghost"
+                    disabled={busy}
+                    onClick={clearQueue}
+                  >
+                    Clear queue ({pendingItemIds.length})
+                  </button>
+                ) : null}
               </div>
             </div>
-            {pendingItemIds.length ? (
-              <div className="eval-queue-row">
-                <ol className="eval-pending">
-                  {pendingItemIds.map((id) => (
-                    <li key={id}>{id}</li>
-                  ))}
-                </ol>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={busy}
-                  onClick={clearQueue}
-                >
-                  Clear queue
-                </button>
-              </div>
-            ) : null}
             {importNote ? <p className="sheet-help">{importNote}</p> : null}
           </div>
+
           <div className="eval-actions">
             <button
               type="button"
-              className="btn btn-accent"
+              className="btn btn-primary"
               onClick={() => void create()}
               disabled={busy || !pendingItemIds.length}
             >
               {creating ? "Creating…" : "Create experiment"}
             </button>
-            <button
-              type="button"
-              className="btn btn-accent"
-              onClick={() => void runAll()}
-              disabled={!experiment || progress?.pending === 0}
-            >
-              Run experiment
-            </button>
+            {experiment && !running ? (
+              <button
+                type="button"
+                className="btn btn-accent"
+                onClick={() => void runAll()}
+                disabled={progress?.pending === 0}
+              >
+                Run experiment
+              </button>
+            ) : null}
+            {selectedSet ? (
+              <span className="sheet-help">
+                {pendingItemIds.length
+                  ? `${pendingItemIds.length} card${pendingItemIds.length === 1 ? "" : "s"} queued.`
+                  : "Select or drop signed cards above."}
+              </span>
+            ) : null}
           </div>
-          {progressLine}
-          {error ? <p className="eval-error">{error}</p> : null}
-        </section>
-      )}
+        </div>
+      </details>
 
       {focused ? (
         <>
@@ -586,7 +693,9 @@ export function EvalView() {
                 <button
                   key={id}
                   type="button"
-                  className={id === itemId ? "btn btn-accent" : "btn"}
+                  className={
+                    id === itemId ? "btn btn-sm btn-accent" : "btn btn-sm"
+                  }
                   disabled={followingLive}
                   onClick={() => setPeekItemId(id)}
                 >
@@ -604,76 +713,6 @@ export function EvalView() {
               router.push("/");
             }}
           />
-          <section className="eval-card">
-            <h2>Export this card</h2>
-            <div className="eval-actions">
-              <CopyButton label="Copy report" text={report} />
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  downloadText(`${slug}.prism.experiment.md`, report, "text/markdown")
-                }
-              >
-                Download report
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  downloadText(
-                    `${slug}.prism.scores.csv`,
-                    experimentToCsv(focused),
-                    "text/csv",
-                  )
-                }
-              >
-                CSV matrix
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  downloadText(
-                    `${slug}.prism.experiment.json`,
-                    `${JSON.stringify(focused, null, 2)}\n`,
-                    "application/json",
-                  )
-                }
-              >
-                JSON
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  downloadText(
-                    `${slug}.prism.causal.jsonl`,
-                    experimentToCausalJsonl(focused) || "\n",
-                    "application/jsonl",
-                  )
-                }
-              >
-                Causal JSONL
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() =>
-                  downloadText(
-                    `${slug}.prism.train.jsonl`,
-                    experimentToTrainJsonl(focused) || "\n",
-                    "application/jsonl",
-                  )
-                }
-              >
-                Training candidates
-              </button>
-            </div>
-            <p className="sheet-help">
-              This download is the card on this page, not the whole queue.
-            </p>
-          </section>
         </>
       ) : null}
     </div>

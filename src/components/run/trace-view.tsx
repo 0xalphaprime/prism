@@ -74,37 +74,37 @@ export function TraceView() {
   return (
     <div className="trace-layout">
       <aside className="trace-rail">
-        <p className="sheet-kicker">Runs</p>
-        <h2>Trace</h2>
-        <p className="sheet-help">
-          Graph composes the pathway. This report is the product: spine, who
-          each hop saw, then cells in graph order.
-        </p>
-        <ul className="trace-run-list">
-          {active.runs.length === 0 ? (
-            <li className="runs-empty">No runs yet — Step or Run all.</li>
-          ) : (
-            active.runs.map((run) => (
-              <li key={run.id}>
-                <button
-                  type="button"
-                  className={`runs-item ${selected?.id === run.id ? "is-active" : ""}`}
-                  onClick={() => selectRun(run.id)}
-                >
-                  <span className="runs-item-title">
-                    {run.pathwayLabel ?? active.name}
-                  </span>
-                  <span className="runs-item-meta">
-                    {run.status} · {formatWhen(run.startedAt)}
-                  </span>
-                  <span className="runs-item-prompt">
-                    {run.prompt.trim() || "(empty prompt)"}
-                  </span>
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
+        <div className="trace-rail-block">
+          <p className="sheet-kicker">Runs</p>
+          <h2>Trace</h2>
+          <ul className="trace-run-list">
+            {active.runs.length === 0 ? (
+              <li className="runs-empty">No runs yet — Step or Run all.</li>
+            ) : (
+              active.runs.map((run) => (
+                <li key={run.id}>
+                  <button
+                    type="button"
+                    className={`runs-item ${selected?.id === run.id ? "is-active" : ""}`}
+                    onClick={() => selectRun(run.id)}
+                  >
+                    <span className="runs-item-title">
+                      {run.pathwayLabel ?? active.name}
+                    </span>
+                    <span className="runs-item-meta">
+                      {run.status} · {formatWhen(run.startedAt)}
+                    </span>
+                    <span className="runs-item-prompt">
+                      {run.prompt.trim() || "(empty prompt)"}
+                    </span>
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
+
+        <TraceSpineView spine={trace.spine} />
       </aside>
 
       <section className="trace-main">
@@ -124,7 +124,6 @@ export function TraceView() {
             {lastTalkMutation?.summary ? (
               <p className="trace-live-note">{lastTalkMutation.summary}</p>
             ) : null}
-            <TraceSpineView spine={trace.spine} />
           </div>
           <div className="trace-main-actions">
             <div className="trace-density" role="group" aria-label="Trace density">
@@ -144,14 +143,11 @@ export function TraceView() {
               </button>
             </div>
             <CopyButton
-              label="Copy all"
+              label="Copy report"
               text={report}
-              className="btn btn-accent"
+              className="btn btn-primary"
               title="Copy the human report"
             />
-            <Link href="/" className="btn">
-              Back to graph
-            </Link>
             <details className="trace-export">
               <summary className="btn">Export</summary>
               <div className="trace-export-menu">
@@ -214,6 +210,9 @@ export function TraceView() {
                 </button>
               </div>
             </details>
+            <Link href="/" className="btn">
+              Graph
+            </Link>
           </div>
         </header>
 
@@ -227,6 +226,9 @@ export function TraceView() {
                 index={index}
                 cell={cell}
                 density={density}
+                isFinal={
+                  cell.kind === "merge" && index === trace.cells.length - 1
+                }
               />
             ))
           )}
@@ -234,7 +236,7 @@ export function TraceView() {
         {trace.cells.length > 0 ? (
           <div className="trace-main-actions trace-copy-footer">
             <CopyButton
-              label="Copy all"
+              label="Copy full report"
               text={report}
               className="btn btn-accent"
               title="Copy the human report"
