@@ -217,7 +217,9 @@ export function buildContextRecipe(doc: PrismDocument): ContextRecipe {
 }
 
 function scrubNodeForPublish(node: Node<PrismNodeData>): Node<PrismNodeData> {
-  const { output: _o, metrics: _m, ...rest } = node.data;
+  const rest: PrismNodeData = { ...node.data };
+  delete rest.output;
+  delete rest.metrics;
   return {
     ...node,
     data: {

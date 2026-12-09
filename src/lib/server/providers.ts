@@ -38,6 +38,13 @@ export function resolveProvider(provider: ProviderId): ProviderResolve | null {
       keyEnv = "ANTHROPIC_CURSOR_API";
     }
   }
+  if (!apiKey && meta.id === "google") {
+    const alt = process.env.GOOGLE_API_KEY ?? "";
+    if (alt) {
+      apiKey = alt;
+      keyEnv = "GOOGLE_API_KEY";
+    }
+  }
 
   return {
     id: meta.id,
@@ -328,6 +335,7 @@ export async function chatCompletion(args: {
         message?: {
           content?: string | Array<{ type?: string; text?: string }>;
           reasoning?: string;
+          reasoning_content?: string;
         };
       }>;
     }
@@ -340,10 +348,13 @@ export async function chatCompletion(args: {
       .map((part) => (typeof part?.text === "string" ? part.text : ""))
       .join("");
   }
-  const reasoning =
-    typeof message?.reasoning === "string" && message.reasoning.trim()
+  const rawReasoning =
+    typeof message?.reasoning === "string"
       ? message.reasoning
-      : undefined;
+      : typeof message?.reasoning_content === "string"
+        ? message.reasoning_content
+        : "";
+  const reasoning = rawReasoning.trim() ? rawReasoning : undefined;
   const served =
     typeof (payload as { model?: unknown })?.model === "string"
       ? ((payload as { model: string }).model)
