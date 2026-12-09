@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { nextSteppable } from "@/lib/run-graph";
 import { useGraphStore } from "@/store/graph-store";
 
@@ -10,6 +10,7 @@ export function RunBar() {
   const router = useRouter();
   const pathname = usePathname();
   const onTrace = pathname === "/trace";
+  const toolsRef = useRef<HTMLDetailsElement>(null);
   const loadStarterIntoActive = useGraphStore((s) => s.loadStarterIntoActive);
   const resetRunState = useGraphStore((s) => s.resetRunState);
   const saveArchitecture = useGraphStore((s) => s.saveArchitecture);
@@ -31,27 +32,13 @@ export function RunBar() {
     if (!onTrace) router.push("/trace");
   };
 
+  const closeTools = () => {
+    if (toolsRef.current) toolsRef.current.open = false;
+  };
+
   return (
     <div className="run-bar">
       <div className="run-bar-group">
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={runBusy || !canStep}
-          title={
-            runBusy
-              ? "Run in progress"
-              : canStep
-                ? "Execute the next ready node"
-                : "No ready node — reset or wait for upstream"
-          }
-          onClick={() => {
-            jumpToTrace();
-            void stepRun();
-          }}
-        >
-          {runBusy ? "Running…" : "Step"}
-        </button>
         <button
           type="button"
           className="btn btn-primary"
@@ -66,45 +53,91 @@ export function RunBar() {
             void runAll();
           }}
         >
-          Run all
-        </button>
-        <button type="button" className="btn" onClick={resetRunState} disabled={runBusy}>
-          Reset run
+          {runBusy ? "Running…" : "Run all"}
         </button>
         <button
           type="button"
           className="btn btn-accent"
+          disabled={runBusy || !canStep}
+          title={
+            runBusy
+              ? "Run in progress"
+              : canStep
+                ? "Execute the next ready node"
+                : "No ready node — reset or wait for upstream"
+          }
           onClick={() => {
-            recordRunStub();
             jumpToTrace();
+            void stepRun();
           }}
-          title="Save a pathway checkpoint without executing"
-          disabled={runBusy}
         >
-          Log checkpoint
+          Step
         </button>
-        <Link href="/trace" className="btn">
-          Trace
-        </Link>
-      </div>
-      <div className="run-bar-group">
-        {!onTrace ? (
-          <button type="button" className="btn" onClick={() => relayoutFlow()}>
-            Clean layout
-          </button>
-        ) : (
-          <Link href="/" className="btn">
-            Graph
-          </Link>
-        )}
-        <button type="button" className="btn" onClick={saveArchitecture}>
-          Save architecture
+        <button
+          type="button"
+          className="btn"
+          onClick={resetRunState}
+          disabled={runBusy}
+          title="Clear node outputs and reset run status"
+        >
+          Reset
         </button>
-        {!onTrace ? (
-          <button type="button" className="btn" onClick={loadStarterIntoActive}>
-            Reset to starter shape
-          </button>
-        ) : null}
+
+        <details ref={toolsRef} className="run-tools-menu">
+          <summary className="btn">Tools</summary>
+          <div className="run-tools-popover">
+            {!onTrace ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  relayoutFlow();
+                  closeTools();
+                }}
+              >
+                Clean layout
+              </button>
+            ) : (
+              <Link href="/" className="btn" onClick={closeTools}>
+                Back to graph
+              </Link>
+            )}
+            <button
+              type="button"
+              className="btn"
+              disabled={runBusy}
+              onClick={() => {
+                recordRunStub();
+                closeTools();
+                jumpToTrace();
+              }}
+            >
+              Log checkpoint
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                saveArchitecture();
+                closeTools();
+              }}
+            >
+              Save architecture
+            </button>
+            {!onTrace ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  loadStarterIntoActive();
+                  closeTools();
+                }}
+              >
+                Reset to starter shape
+              </button>
+            ) : null}
+          </div>
+        </details>
       </div>
     </div>
   );

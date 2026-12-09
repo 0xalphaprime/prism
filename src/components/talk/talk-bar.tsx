@@ -24,21 +24,17 @@ export function TalkBar() {
           id="talk-input"
           value={talkDraft}
           onChange={(e) => setTalkDraft(e.target.value)}
-          placeholder='Try “add a summarizer before the judge” or “use the cheaper model on research”'
+          placeholder='Edit graph in plain English — e.g. “add a critic before Judge”'
         />
-        <button type="submit" className="btn btn-accent">
+        <button type="submit" className="btn btn-sm btn-accent">
           Apply
         </button>
       </form>
       {lastTalkMutation ? (
-        <p
-          className={`talk-feedback ${lastTalkMutation.applied ? "is-applied" : ""}`}
-        >
+        <p className={`talk-feedback ${lastTalkMutation.applied ? "is-applied" : ""}`}>
           {lastTalkMutation.summary}
         </p>
-      ) : (
-        <p className="talk-feedback">Natural-language edits land on the same graph.</p>
-      )}
+      ) : null}
     </div>
   );
 }

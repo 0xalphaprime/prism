@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/shell/brand-mark";
-import { ModeChip } from "@/components/shell/mode-chip";
+import { ModeSwitcher } from "@/components/shell/mode-chip";
 
 const TABS = [
   { href: "/board", label: "Board" },
@@ -23,10 +23,14 @@ export function BoardShell({ children }: { children: ReactNode }) {
   return (
     <div className="secondary-shell board-shell">
       <header className="brand-bar">
-        <BrandMark />
-        <div className="brand-copy">
-          <p className="brand-name">Prism</p>
-          <p className="brand-tag">Board</p>
+        <div className="brand-bar-left">
+          <Link href="/board" className="brand-mark-link" title="Prism Board">
+            <BrandMark />
+            <div className="brand-copy">
+              <span className="brand-name">Prism</span>
+            </div>
+          </Link>
+          <ModeSwitcher active="board" />
         </div>
         <nav className="board-tabs" aria-label="Board sections">
           {TABS.map((tab) => (
@@ -40,9 +44,6 @@ export function BoardShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="brand-actions">
-          <ModeChip href="/" label="Graph" inverse title="Back to graph" />
-        </div>
       </header>
       <main className="secondary-shell-main">{children}</main>
     </div>

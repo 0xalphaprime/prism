@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 import type { StudentLabSeed } from "@/lib/student-lab";
 import { TEMPLATES } from "@/lib/templates";
 import { useGraphStore } from "@/store/graph-store";
 
 export function ArchitectureBar() {
+  const pathname = usePathname();
   const hydrate = useGraphStore((s) => s.hydrate);
   const hydrated = useGraphStore((s) => s.hydrated);
   const dirty = useGraphStore((s) => s.dirty);
@@ -28,6 +30,7 @@ export function ArchitectureBar() {
   const applyLabSeed = useGraphStore((s) => s.applyLabSeed);
   const fileRef = useRef<HTMLInputElement>(null);
   const moreRef = useRef<HTMLDetailsElement>(null);
+  const infoRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     hydrate();
@@ -105,10 +108,12 @@ export function ArchitectureBar() {
 
   if (!active) return null;
 
+  const isRoute = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
   return (
     <div className="architecture-bar">
       <div className="architecture-row">
-        <span className="architecture-label">Architecture</span>
         <div className="architecture-flip">
           <button
             type="button"
@@ -143,37 +148,80 @@ export function ArchitectureBar() {
           </button>
         </div>
 
-        <span className={`architecture-dirty ${dirty ? "is-dirty" : ""}`}>
-          {dirty ? "Saving…" : "Saved"}
-        </span>
+        {dirty ? <span className="architecture-dirty">Saving…</span> : null}
 
-        <Link
-          href="/build"
-          className="btn btn-accent"
-          title="Describe an archetype — Builder emits the graph"
-        >
-          New architecture
-        </Link>
-        <Link href="/prompt" className="btn btn-accent">
-          Prompt
-        </Link>
-        <Link href="/context" className="btn btn-accent">
-          Context
-        </Link>
+        <span className="nav-divider" aria-hidden />
 
-        <div className="architecture-actions">
-          <Link href="/board" className="btn" title="Your board of members">
-            Board
+        <nav className="architecture-row" aria-label="Architecture views">
+          <Link href="/" className={`nav-tab${isRoute("/") ? " is-active" : ""}`}>
+            Graph
           </Link>
-          <Link href="/connections" className="btn">
-            Connections
+          <Link href="/prompt" className={`nav-tab${isRoute("/prompt") ? " is-active" : ""}`}>
+            Prompt
           </Link>
-          <Link href="/trace" className="btn btn-accent">
+          <Link href="/context" className={`nav-tab${isRoute("/context") ? " is-active" : ""}`}>
+            Context
+          </Link>
+          <Link href="/trace" className={`nav-tab${isRoute("/trace") ? " is-active" : ""}`}>
             Trace ({active.runs.length})
           </Link>
+          <Link
+            href="/connections"
+            className={`nav-tab${isRoute("/connections") ? " is-active" : ""}`}
+          >
+            Connections
+          </Link>
+        </nav>
+
+        <div className="architecture-actions">
+          <Link
+            href="/build"
+            className={`btn btn-sm${isRoute("/build") ? " btn-accent" : ""}`}
+            title="Describe an archetype — Builder emits the graph"
+          >
+            + New
+          </Link>
+
+          <details ref={infoRef} className="architecture-more">
+            <summary className="btn btn-sm btn-ghost" title="Architecture metadata">
+              Info
+            </summary>
+            <div className="architecture-more-menu architecture-info-popover">
+              <label className="field">
+                <span>Description</span>
+                <input
+                  className="architecture-desc"
+                  value={active.description}
+                  onChange={(e) => setArchitectureMeta({ description: e.target.value })}
+                  placeholder="Short description for this pathway"
+                  aria-label="Architecture description"
+                />
+              </label>
+              <label className="field">
+                <span>Tags</span>
+                <input
+                  className="architecture-tags"
+                  value={active.tags.join(", ")}
+                  onChange={(e) =>
+                    setArchitectureMeta({
+                      tags: e.target.value
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                  placeholder="moa, debate…"
+                  aria-label="Architecture tags"
+                />
+              </label>
+              <span className="architecture-owner" title="Owner (local identity)">
+                Owner: {active.owner.name}
+              </span>
+            </div>
+          </details>
 
           <details ref={moreRef} className="architecture-more">
-            <summary className="btn">More</summary>
+            <summary className="btn btn-sm">More</summary>
             <div className="architecture-more-menu">
               <Link href="/context/prefs" className="btn" onClick={closeMore}>
                 Context prefs
@@ -287,7 +335,7 @@ export function ArchitectureBar() {
               </button>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-danger"
                 onClick={() => {
                   if (
                     window.confirm(
@@ -318,34 +366,6 @@ export function ArchitectureBar() {
             }}
           />
         </div>
-      </div>
-
-      <div className="architecture-row architecture-meta-row">
-        <span className="architecture-label">Meta</span>
-        <input
-          className="architecture-name architecture-desc"
-          value={active.description}
-          onChange={(e) => setArchitectureMeta({ description: e.target.value })}
-          placeholder="Short description for this pathway"
-          aria-label="Architecture description"
-        />
-        <input
-          className="architecture-name architecture-tags"
-          value={active.tags.join(", ")}
-          onChange={(e) =>
-            setArchitectureMeta({
-              tags: e.target.value
-                .split(",")
-                .map((t) => t.trim())
-                .filter(Boolean),
-            })
-          }
-          placeholder="tags: moa, debate…"
-          aria-label="Architecture tags"
-        />
-        <span className="architecture-owner" title="Owner (local identity)">
-          {active.owner.name}
-        </span>
       </div>
     </div>
   );

@@ -60,7 +60,7 @@ export function NodeOutputView({ nodeId }: NodeOutputViewProps) {
         <pre className="node-output-body">{output}</pre>
       ) : (
         <p className="sheet-help node-output-empty">
-          No output yet. Run Step / Run all (Block 3) to fill this view.
+          No output yet. Run Step or Run all to fill this view.
         </p>
       )}
     </section>
