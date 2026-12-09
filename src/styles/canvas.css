@@ -343,15 +343,17 @@
 }
 
 .context-source-footer {
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
   background: var(--bg);
   color: var(--ink);
-  padding: 0.28rem 0.52rem;
+  padding: 0.22rem 0.52rem;
   font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
-  text-align: left;
+  font-size: 0.66rem;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease;
 }
@@ -362,6 +364,7 @@
 }
 
 .context-source-popover {
+  display: none;
   position: absolute;
   left: 0;
   top: calc(100% + 0.35rem);
@@ -371,9 +374,12 @@
   border-radius: var(--radius);
   background: var(--bg-elevated);
   box-shadow: var(--shadow);
-  padding: 0.5rem;
-  display: grid;
+  padding: 0.55rem 0.65rem;
   gap: 0.38rem;
+}
+
+.context-source-footer-wrap.is-open .context-source-popover {
+  display: grid;
 }
 
 .context-source-popover-list {

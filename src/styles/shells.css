@@ -709,6 +709,10 @@
 }
 
 .connection-kind {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  justify-self: start;
   font-family: var(--font-mono), monospace;
   font-size: 0.62rem;
   text-transform: uppercase;
