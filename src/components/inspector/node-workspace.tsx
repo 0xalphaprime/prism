@@ -205,8 +205,7 @@ export function NodeWorkspace({ nodeId }: NodeWorkspaceProps) {
               </>
             ) : (
               <p className="sheet-help">
-                No run yet — Step / Run all arrive in Block 3. When output lands,
-                open it full-page here.
+                No output yet. Run Step or Run all from the graph to inspect output here.
               </p>
             )}
           </section>
@@ -295,8 +294,7 @@ function ControlsSection({
     <section className="node-workspace-controls">
       <h2 className="node-workspace-controls-title">Controls</h2>
       <p className="field-hint">
-        Stored on the node now; Block 3 enforces them at run time. Inputs come
-        from graph edges — no separate input map.
+        Enforced at run time. Inputs flow from connected graph edges.
       </p>
 
       {showLlmControls ? (

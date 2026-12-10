@@ -1,43 +1,49 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 
-function ChipFace({ label }: { label: string }) {
-  return (
-    <>
-      <span className="mode-chip-cursor" aria-hidden />
-      {label}
-      <span className="mode-chip-caret" aria-hidden>
-        ▾
-      </span>
-    </>
-  );
-}
+export type PrismMode = "lab" | "eval" | "board";
 
-export function ModeChip({
-  href,
-  label,
-  current,
-  title,
-  inverse,
-}: {
-  href?: string;
+const MODES: Array<{
+  id: PrismMode;
+  num: string;
   label: string;
-  current?: boolean;
-  title?: string;
-  inverse?: boolean;
-}) {
-  const className = `mode-chip${current ? " is-current" : ""}${inverse ? " is-inverse" : ""}`;
-  const face: ReactNode = <ChipFace label={label} />;
-  if (!href || current) {
-    return (
-      <span className={className} title={title ?? `${label} mode`}>
-        {face}
-      </span>
-    );
-  }
+  href: string;
+  title: string;
+}> = [
+  { id: "lab", num: "01", label: "LAB", href: "/", title: "Agent graph workbench" },
+  {
+    id: "eval",
+    num: "02",
+    label: "EVAL",
+    href: "/eval",
+    title: "Architecture evaluation bench",
+  },
+  {
+    id: "board",
+    num: "03",
+    label: "BOARD",
+    href: "/board",
+    title: "Personal board deliberation console",
+  },
+];
+
+export function ModeSwitcher({ active }: { active: PrismMode }) {
   return (
-    <Link href={href} className={className} title={title ?? `Switch to ${label} mode`}>
-      {face}
-    </Link>
+    <nav className="mode-switcher" aria-label="Workspace mode">
+      {MODES.map((m) => {
+        const isCurrent = m.id === active;
+        return (
+          <Link
+            key={m.id}
+            href={m.href}
+            className={`mode-seg mode-${m.id}${isCurrent ? " is-active" : ""}`}
+            aria-current={isCurrent ? "page" : undefined}
+            title={m.title}
+          >
+            <span className="mode-seg-pip" aria-hidden />
+            {m.num} {m.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

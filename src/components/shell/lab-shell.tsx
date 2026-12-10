@@ -1,37 +1,34 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { RunBar } from "@/components/run/run-bar";
 import { ArchitectureBar } from "@/components/shell/architecture-bar";
-import { BrandMark } from "@/components/shell/brand-mark";
-import { IdentityChip } from "@/components/shell/identity-chip";
-import { ModeChip } from "@/components/shell/mode-chip";
+import { ModeSwitcher } from "@/components/shell/mode-chip";
 import { TalkBar } from "@/components/talk/talk-bar";
 
 export function LabShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
-      <header className="brand-bar">
-        <BrandMark />
-        <div className="brand-copy">
-          <p className="brand-name">Prism</p>
-          <p className="brand-tag" title="W. Ross Ashby — Law of Requisite Variety">
-            Only variety can absorb variety.
-          </p>
+      <header className="rack-header">
+        <div className="rack-left">
+          <Link href="/" className="rack-brand" title="Prism — optical instrument workbench">
+            <span className="rack-mark" aria-hidden>
+              ▲
+            </span>
+            <span className="rack-word">PRISM</span>
+            <span className="rack-unit">{"// BENCH-01"}</span>
+          </Link>
+          <ModeSwitcher active="lab" />
         </div>
-        <div className="brand-actions">
-          <ModeChip href="/eval" label="Eval" title="Switch to Eval mode" />
-          <IdentityChip />
-        </div>
+        <ArchitectureBar />
       </header>
-
-      <ArchitectureBar />
 
       <div className="workspace">{children}</div>
 
       <footer className="bottom-chrome">
-        <RunBar />
         <TalkBar />
+        <RunBar />
       </footer>
     </div>
   );

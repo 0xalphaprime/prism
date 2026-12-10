@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  Background,
-  BackgroundVariant,
   Controls,
   MiniMap,
   Panel,
@@ -15,7 +13,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { nodeTypes } from "@/components/nodes";
 import type { PrismNodeData } from "@/lib/types";
 import { useGraphStore } from "@/store/graph-store";
@@ -23,6 +21,9 @@ import { useGraphStore } from "@/store/graph-store";
 /** Bump when row spacing / node heights change so open sessions re-spread once. */
 const LAYOUT_REV = "compact-hub-v1";
 const NARROW_MQ = "(max-width: 900px)";
+
+const X_TICKS = ["X:000", "120", "240", "360", "480", "600", "720", "840", "960", "1080"];
+const Y_TICKS = ["Y0", "120", "240", "360", "480", "600", "720"];
 
 function useNarrowViewport() {
   const [narrow, setNarrow] = useState<boolean | null>(null);
@@ -38,11 +39,19 @@ function useNarrowViewport() {
   return narrow;
 }
 
+function minimapNodeColor(node: Node) {
+  const kind = (node.data as PrismNodeData | undefined)?.kind;
+  if (kind === "context" || kind === "context-source") return "#9ca0aa";
+  if (kind === "router") return "#f5c542";
+  if (kind === "agent") return "#00e676";
+  if (kind === "merge") return "#ff5a1f";
+  return "#474d59";
+}
+
 /** MiniMap eats phone canvas — collapsed by default under 900px, toggle to peek. */
 function CanvasMapChrome() {
   const narrow = useNarrowViewport();
   const [mapOpen, setMapOpen] = useState(false);
-  // null = not measured yet — keep map off to avoid a phone flash
   const showMap = narrow === false || mapOpen;
   const showToggle = narrow === true;
 
@@ -52,8 +61,8 @@ function CanvasMapChrome() {
         <MiniMap
           className="prism-minimap"
           nodeStrokeWidth={2}
-          nodeColor="#2a2a2a"
-          maskColor="rgba(0,0,0,0.55)"
+          nodeColor={minimapNodeColor}
+          maskColor="rgba(9, 10, 12, 0.76)"
           pannable
           zoomable
         />
@@ -74,7 +83,7 @@ function CanvasMapChrome() {
             aria-label={mapOpen ? "Hide graph map" : "Show graph map"}
             onClick={() => setMapOpen((open) => !open)}
           >
-            {mapOpen ? "Hide map" : "Map"}
+            {mapOpen ? "HIDE MAP" : "MAP"}
           </button>
         </Panel>
       ) : null}
@@ -89,7 +98,7 @@ function FitViewOnLayout() {
   useEffect(() => {
     if (layoutEpoch < 1) return;
     const id = window.requestAnimationFrame(() => {
-      fitView({ padding: 0.22, duration: 280, maxZoom: 1.05 });
+      fitView({ padding: 0.2, duration: 260, maxZoom: 1.02 });
     });
     return () => window.cancelAnimationFrame(id);
   }, [layoutEpoch, fitView]);
@@ -125,6 +134,41 @@ export function FlowCanvas() {
   const onReconnect = useGraphStore((s) => s.onReconnect);
   const selectNode = useGraphStore((s) => s.selectNode);
 
+  const styledEdges = useMemo(() => {
+    const byId = new Map(nodes.map((n) => [n.id, n.data]));
+    return edges.map((edge) => {
+      const src = byId.get(edge.source);
+      const tgt = byId.get(edge.target);
+      const isRunning = src?.status === "running" || tgt?.status === "running";
+      const isDone = src?.status === "done" && tgt?.status === "done";
+      const isContext =
+        src?.kind === "context" || src?.kind === "context-source";
+      const isRouter = src?.kind === "router";
+      const isCriticOrJudge =
+        tgt?.kind === "merge" ||
+        src?.kind === "merge" ||
+        /critic|judge/i.test(src?.label ?? "");
+
+      const cls = isRunning
+        ? "edge-active"
+        : isContext
+          ? "edge-context"
+          : isCriticOrJudge
+            ? "edge-critic"
+            : isDone
+              ? "edge-done"
+              : isRouter
+                ? "edge-router"
+                : "edge-agent";
+
+      return {
+        ...edge,
+        animated: isRunning,
+        className: cls,
+      };
+    });
+  }, [edges, nodes]);
+
   const onNodeDoubleClick = useCallback<NodeMouseHandler>(
     (_event, node) => {
       selectNode(node.id);
@@ -142,9 +186,24 @@ export function FlowCanvas() {
 
   return (
     <div className="canvas-surface">
+      {/* Subtle CAD Coordinate Rulers */}
+      <div className="cad-ruler-corner" aria-hidden>
+        +
+      </div>
+      <div className="cad-ruler-top" aria-hidden>
+        {X_TICKS.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
+      <div className="cad-ruler-left" aria-hidden>
+        {Y_TICKS.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
+
       <ReactFlow
         nodes={nodes}
-        edges={edges}
+        edges={styledEdges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
@@ -155,7 +214,7 @@ export function FlowCanvas() {
         deleteKeyCode={["Backspace", "Delete"]}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.22, maxZoom: 1.05 }}
+        fitViewOptions={{ padding: 0.2, maxZoom: 1.02 }}
         proOptions={{ hideAttribution: true }}
         onSelectionChange={({ nodes: selected }) => {
           const first = selected[0] as Node<PrismNodeData> | undefined;
@@ -166,7 +225,6 @@ export function FlowCanvas() {
         defaultEdgeOptions={{
           type: "smoothstep",
           animated: false,
-          style: { stroke: "var(--edge)", strokeWidth: 1.5 },
         }}
         colorMode="dark"
         minZoom={0.25}
@@ -174,12 +232,6 @@ export function FlowCanvas() {
       >
         <FitViewOnLayout />
         <ApplyLayoutRevision />
-        <Background
-          variant={BackgroundVariant.Dots}
-          gap={22}
-          size={1.15}
-          color="var(--grid-dot)"
-        />
         <Controls className="prism-controls" showInteractive={false} />
         <CanvasMapChrome />
       </ReactFlow>

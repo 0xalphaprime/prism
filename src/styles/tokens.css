@@ -1,0 +1,401 @@
+:root {
+  /* ========================================================================
+     OPTION B — HARDWARE OPTICAL INSTRUMENT (Teenage Engineering × Braun)
+     ======================================================================== */
+
+  /* Machined Graphite & Recessed Instrument Wells */
+  --bg: #0b0c0e;
+  --bg-well: #090a0c;
+  --bg-panel: #141618;
+  --bg-elevated: #16181b;
+  --bg-node: #1e2126;
+  --bg-hover: #252930;
+
+  /* Ink — Crisp Chalk White & Calibrated Steel */
+  --ink: #eceae4;
+  --ink-soft: #9ea4ae;
+  --ink-faint: #676d78;
+
+  /* Etched Hairline Rules & Technical Bus Traces */
+  --line: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(255, 255, 255, 0.21);
+  --edge: rgba(236, 234, 228, 0.42);
+  --grid-dot: rgba(255, 255, 255, 0.11);
+
+  /* Signal Safety Orange — Primary Hardware Trigger */
+  --signal-orange: #ff5a1f;
+  --signal-orange-hover: #ff6f3c;
+  --signal-orange-soft: rgba(255, 90, 31, 0.14);
+  --signal-orange-glow: 0 0 16px rgba(255, 90, 31, 0.34);
+
+  /* Primary CTA maps to Signal Safety Orange */
+  --cta-bg: #ff5a1f;
+  --cta-ink: #0b0c0e;
+  --cta-hover: #ff6f3c;
+
+  /* Oscilloscope Calibration & Semantic LED Accents */
+  --phosphor: #00e676;
+  --phosphor-soft: rgba(0, 230, 118, 0.13);
+  --gold: #f5c542;
+  --gold-soft: rgba(245, 197, 66, 0.14);
+  --accent: #ff5a1f;
+  --accent-soft: rgba(255, 90, 31, 0.15);
+  --accent-strong: #ff8c61;
+
+  /* Channel / Node Semantic Tones */
+  --tone-context: #eceae4;
+  --tone-context-soft: rgba(236, 234, 228, 0.12);
+  --tone-router: #f5c542;
+  --tone-router-soft: rgba(245, 197, 66, 0.14);
+  --tone-agent: #00e676;
+  --tone-agent-hot: #39ff9c;
+  --tone-agent-soft: rgba(0, 230, 118, 0.14);
+  --tone-merge: #ff5a1f;
+  --tone-merge-soft: rgba(255, 90, 31, 0.16);
+
+  /* Legacy aliases */
+  --agent-green: var(--tone-agent);
+  --agent-green-soft: var(--tone-agent-soft);
+  --judge-yellow: var(--gold);
+  --judge-yellow-soft: var(--gold-soft);
+
+  /* Mode & Diagnostic State Semantics */
+  --eval-accent: #5cb3ff;
+  --eval-soft: rgba(92, 179, 255, 0.14);
+  --board-accent: #ff5a1f;
+  --board-soft: rgba(255, 90, 31, 0.13);
+  --ok: #00e676;
+  --ok-soft: rgba(0, 230, 118, 0.13);
+  --warn: #f5c542;
+  --warn-soft: rgba(245, 197, 66, 0.14);
+  --danger: #ff453a;
+  --danger-soft: rgba(255, 69, 58, 0.15);
+
+  /* Sharp Machined Hardware Geometry */
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-lg: 4px;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+pre,
+kbd,
+.mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+/* ── Hardware LED Pips ── */
+.hw-led {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #3a3f47;
+  flex-shrink: 0;
+}
+
+.hw-led.is-orange {
+  background: var(--signal-orange);
+  box-shadow: 0 0 6px var(--signal-orange);
+}
+
+.hw-led.is-green {
+  background: var(--phosphor);
+  box-shadow: 0 0 6px var(--phosphor);
+}
+
+.hw-led.is-gold {
+  background: var(--gold);
+  box-shadow: 0 0 6px var(--gold);
+}
+
+.hw-led.is-red {
+  background: var(--danger);
+  box-shadow: 0 0 6px var(--danger);
+}
+
+.hw-led.is-blue {
+  background: var(--eval-accent);
+  box-shadow: 0 0 6px var(--eval-accent);
+}
+
+/* ── Tactile Hardware Keycap Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-node);
+  color: var(--ink);
+  padding: 0.34rem 0.72rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 110ms ease,
+    border-color 110ms ease,
+    color 110ms ease,
+    box-shadow 110ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: var(--bg-hover);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--signal-orange);
+  outline-offset: 1px;
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Primary Signal-Orange Hardware Trigger Key */
+.btn-primary {
+  background: var(--signal-orange);
+  border-color: #ff7a49;
+  color: #0b0c0e;
+  font-weight: 600;
+  box-shadow: var(--signal-orange-glow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--signal-orange-hover);
+  border-color: #ff946b;
+  color: #0b0c0e;
+}
+
+.btn-primary:disabled {
+  opacity: 1;
+  background: #231915;
+  border-color: rgba(255, 90, 31, 0.38);
+  color: #e6a892;
+  box-shadow: none;
+}
+
+/* Illuminated Chalk Secondary Key */
+.btn-accent {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #0b0c0e;
+  font-weight: 600;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c0e;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-danger {
+  border-color: rgba(255, 69, 58, 0.42);
+  color: #ff8e88;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.btn-icon {
+  padding: 0.25rem 0.46rem;
+  font-size: 0.82rem;
+}
+
+.btn-sm {
+  padding: 0.22rem 0.52rem;
+  font-size: 0.67rem;
+}
+
+/* ── Engraved Kickers, Help Copy, and Recessed Form Wells ── */
+.sheet-kicker {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--signal-orange);
+}
+
+.sheet-help {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.sheet-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.65rem;
+  min-width: 0;
+}
+
+.field > span {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.63rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.field input:not([type="checkbox"]):not([type="radio"]),
+.field textarea,
+.field select {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-well);
+  color: var(--ink);
+  padding: 0.46rem 0.62rem;
+  font-size: 0.84rem;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  transition: border-color 110ms ease, box-shadow 110ms ease;
+}
+
+.field input:not([type="checkbox"]):not([type="radio"]):focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--signal-orange);
+  box-shadow: 0 0 0 1px var(--signal-orange-soft);
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.52;
+}
+
+.field-hint {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  line-height: 1.45;
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.field-checkbox input {
+  margin-top: 0.2rem;
+  accent-color: var(--signal-orange);
+}
+
+.field-checkbox:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Shared Hardware Panel Chrome (Faceplate Header + Recessed Body) ── */
+.hw-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+}
+
+.hw-panel-bar {
+  height: 30px;
+  padding: 0 0.75rem;
+  background: var(--bg-node);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.hw-panel-body {
+  padding: 0.95rem 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
