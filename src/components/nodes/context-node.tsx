@@ -32,34 +32,39 @@ export function ContextNode({ data, selected }: NodeProps<ContextNodeType>) {
     >
       <Handle type="target" position={Position.Top} className="prism-handle" />
       <Handle type="source" position={Position.Bottom} className="prism-handle" />
-      <div className="prism-node-top">
-        <span className="prism-node-kind">context hub</span>
-        <span className={`prism-status status-${data.status}`}>{data.status}</span>
+      <div className="prism-node-bar">
+        <span className="prism-node-ch">
+          <span className="hw-led is-green" aria-hidden />
+          IN-00 // CONTEXT HUB
+        </span>
+        <span className="prism-node-right">{count} ITEM{count === 1 ? "" : "S"}</span>
       </div>
-      <h3 className="prism-node-label">{data.label || "Context Hub"}</h3>
-      <p className="prism-node-sub">
-        {channels
-          ? `Merges ${channels}`
-          : data.content?.trim().slice(0, 72) ||
-            "Upstream channels feed into the router"}
-      </p>
+      <div className="prism-node-body">
+        <h3 className="prism-node-label">{data.label || "Context Hub"}</h3>
+        <p className="prism-node-sub">
+          {channels
+            ? `Merges ${channels}`
+            : data.content?.trim().slice(0, 72) ||
+              "Upstream channels feed into the router"}
+        </p>
 
-      <ContextCountFooter
-        count={count}
-        href="/context"
-        empty="Nothing attached yet — open the pack to gather context."
-      >
-        {attached.map((item) => (
-          <li key={`${item.id}-${item.attachedAt}`}>
-            <span>
-              {CONTEXT_SOURCE_OPTIONS.find((o) => o.kind === item.kind)?.label ??
-                item.kind}
-              : {item.title}
-            </span>
-            {item.payload?.text ? <em>text</em> : null}
-          </li>
-        ))}
-      </ContextCountFooter>
+        <ContextCountFooter
+          count={count}
+          href="/context"
+          empty="Nothing attached yet — open the pack to gather context."
+        >
+          {attached.map((item) => (
+            <li key={`${item.id}-${item.attachedAt}`}>
+              <span>
+                {CONTEXT_SOURCE_OPTIONS.find((o) => o.kind === item.kind)?.label ??
+                  item.kind}
+                : {item.title}
+              </span>
+              {item.payload?.text ? <em>text</em> : null}
+            </li>
+          ))}
+        </ContextCountFooter>
+      </div>
     </div>
   );
 }

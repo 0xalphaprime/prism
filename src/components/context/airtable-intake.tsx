@@ -39,16 +39,57 @@ export function AirtableIntake({
 
   const [verifying, setVerifying] = useState(false);
   const [verifyNote, setVerifyNote] = useState<string | null>(null);
-  const [bases, setBases] = useState<AirtableBase[]>([]);
-  const [tables, setTables] = useState<AirtableTable[]>([]);
-  const [records, setRecords] = useState<AirtableHit[]>([]);
+  const [basesState, setBasesState] = useState<{
+    loaded: boolean;
+    items: AirtableBase[];
+    error: string | null;
+  }>({ loaded: false, items: [], error: null });
+  const [tablesState, setTablesState] = useState<{
+    baseId: string;
+    items: AirtableTable[];
+    error: string | null;
+  }>({ baseId: "", items: [], error: null });
+  const [recordsState, setRecordsState] = useState<{
+    key: string;
+    items: AirtableHit[];
+    truncated: boolean;
+    error: string | null;
+  }>({ key: "", items: [], truncated: false, error: null });
   const [baseId, setBaseId] = useState("");
   const [tableId, setTableId] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [truncated, setTruncated] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+
+  const bases = connected ? basesState.items : [];
+  const tables = useMemo(
+    () =>
+      connected && baseId && tablesState.baseId === baseId
+        ? tablesState.items
+        : [],
+    [connected, baseId, tablesState],
+  );
+  const recordsKey =
+    connected && baseId && tableId
+      ? `${baseId}\0${tableId}\0${query.trim()}`
+      : "";
+  const records =
+    recordsKey && recordsState.key === recordsKey ? recordsState.items : [];
+  const truncated =
+    recordsKey && recordsState.key === recordsKey
+      ? recordsState.truncated
+      : false;
+  const loadingBases = connected && !basesState.loaded;
+  const loadingTables = Boolean(
+    connected && baseId && tablesState.baseId !== baseId,
+  );
+  const loadingRecords = Boolean(recordsKey && recordsState.key !== recordsKey);
+  const loading = loadingBases || loadingTables || loadingRecords;
+  const error =
+    (recordsKey && recordsState.key === recordsKey ? recordsState.error : null) ??
+    (connected && baseId && tablesState.baseId === baseId
+      ? tablesState.error
+      : null) ??
+    (connected ? basesState.error : null);
 
   const allTables = tableId === ALL_TABLES;
   const tableName = useMemo(() => {
@@ -90,8 +131,6 @@ export function AirtableIntake({
   useEffect(() => {
     if (!connected) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
     void fetch("/api/context/airtable")
       .then(async (res) => {
         const data = (await res.json()) as {
@@ -100,19 +139,27 @@ export function AirtableIntake({
         };
         if (cancelled) return;
         if (!res.ok) {
-          setError(data.error || "Could not list bases");
-          setBases([]);
+          setBasesState({
+            loaded: true,
+            items: [],
+            error: data.error || "Could not list bases",
+          });
           return;
         }
-        setBases(data.bases ?? []);
+        setBasesState({
+          loaded: true,
+          items: data.bases ?? [],
+          error: null,
+        });
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not list bases");
+          setBasesState({
+            loaded: true,
+            items: [],
+            error: err instanceof Error ? err.message : "Could not list bases",
+          });
         }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
@@ -120,14 +167,8 @@ export function AirtableIntake({
   }, [connected]);
 
   useEffect(() => {
-    if (!connected || !baseId) {
-      setTables([]);
-      setTableId("");
-      return;
-    }
+    if (!connected || !baseId) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
     void fetch(`/api/context/airtable?base=${encodeURIComponent(baseId)}`)
       .then(async (res) => {
         const data = (await res.json()) as {
@@ -136,22 +177,27 @@ export function AirtableIntake({
         };
         if (cancelled) return;
         if (!res.ok) {
-          setError(data.error || "Could not list tables");
-          setTables([]);
+          setTablesState({
+            baseId,
+            items: [],
+            error: data.error || "Could not list tables",
+          });
           return;
         }
-        setTables(data.tables ?? []);
-        setTableId("");
-        setRecords([]);
-        setSelected(new Set());
+        setTablesState({
+          baseId,
+          items: data.tables ?? [],
+          error: null,
+        });
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not list tables");
+          setTablesState({
+            baseId,
+            items: [],
+            error: err instanceof Error ? err.message : "Could not list tables",
+          });
         }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
@@ -159,15 +205,9 @@ export function AirtableIntake({
   }, [connected, baseId]);
 
   useEffect(() => {
-    if (!connected || !baseId || !tableId) {
-      setRecords([]);
-      setTruncated(false);
-      return;
-    }
+    if (!recordsKey) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      setLoading(true);
-      setError(null);
       const params = new URLSearchParams({
         base: baseId,
         table: tableId,
@@ -183,31 +223,39 @@ export function AirtableIntake({
           };
           if (cancelled) return;
           if (!res.ok) {
-            setError(data.error || "Could not list records");
-            setRecords([]);
-            setTruncated(false);
+            setRecordsState({
+              key: recordsKey,
+              items: [],
+              truncated: false,
+              error: data.error || "Could not list records",
+            });
             return;
           }
-          setRecords(data.items ?? []);
-          setTruncated(Boolean(data.truncated));
+          setRecordsState({
+            key: recordsKey,
+            items: data.items ?? [],
+            truncated: Boolean(data.truncated),
+            error: null,
+          });
           setSelected(new Set());
         })
         .catch((err) => {
           if (!cancelled) {
-            setError(
-              err instanceof Error ? err.message : "Could not list records",
-            );
+            setRecordsState({
+              key: recordsKey,
+              items: [],
+              truncated: false,
+              error:
+                err instanceof Error ? err.message : "Could not list records",
+            });
           }
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
         });
     }, 180);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [connected, baseId, tableId, tableName, query]);
+  }, [recordsKey, baseId, tableId, tableName, query]);
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -285,7 +333,11 @@ export function AirtableIntake({
         <span>Base</span>
         <select
           value={baseId}
-          onChange={(e) => setBaseId(e.target.value)}
+          onChange={(e) => {
+            setBaseId(e.target.value);
+            setTableId("");
+            setSelected(new Set());
+          }}
           disabled={loading && !bases.length}
         >
           <option value="">Pick a base…</option>
@@ -300,7 +352,10 @@ export function AirtableIntake({
         <span>Table</span>
         <select
           value={tableId}
-          onChange={(e) => setTableId(e.target.value)}
+          onChange={(e) => {
+            setTableId(e.target.value);
+            setSelected(new Set());
+          }}
           disabled={!baseId}
         >
           <option value="">Pick a table…</option>

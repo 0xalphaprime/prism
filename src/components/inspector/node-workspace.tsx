@@ -205,8 +205,7 @@ export function NodeWorkspace({ nodeId }: NodeWorkspaceProps) {
               </>
             ) : (
               <p className="sheet-help">
-                No run yet — Step / Run all arrive in Block 3. When output lands,
-                open it full-page here.
+                No output yet. Run Step or Run all from the graph to inspect output here.
               </p>
             )}
           </section>
@@ -232,12 +231,11 @@ function SaveAsPresetCard({
   defaultName: string;
   onSave: (name: string) => boolean;
 }) {
-  const [name, setName] = useState(defaultName);
+  const [draft, setDraft] = useState<{ base: string; value: string } | null>(
+    null,
+  );
   const [note, setNote] = useState<string | null>(null);
-
-  useEffect(() => {
-    setName(defaultName);
-  }, [defaultName]);
+  const name = draft && draft.base === defaultName ? draft.value : defaultName;
 
   return (
     <section className="node-workspace-card">
@@ -249,7 +247,9 @@ function SaveAsPresetCard({
         <span>Preset name</span>
         <input
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) =>
+            setDraft({ base: defaultName, value: e.target.value })
+          }
           placeholder="e.g. Harsh Critic"
         />
       </label>
@@ -294,8 +294,7 @@ function ControlsSection({
     <section className="node-workspace-controls">
       <h2 className="node-workspace-controls-title">Controls</h2>
       <p className="field-hint">
-        Stored on the node now; Block 3 enforces them at run time. Inputs come
-        from graph edges — no separate input map.
+        Enforced at run time. Inputs flow from connected graph edges.
       </p>
 
       {showLlmControls ? (
@@ -508,11 +507,10 @@ function ToolsAllowlistField({
   onChange: (next: string[]) => void;
 }) {
   const joined = useMemo(() => value.join(", "), [value]);
-  const [draft, setDraft] = useState(joined);
-
-  useEffect(() => {
-    setDraft(joined);
-  }, [joined]);
+  const [edited, setEdited] = useState<{ base: string; value: string } | null>(
+    null,
+  );
+  const draft = edited && edited.base === joined ? edited.value : joined;
 
   return (
     <>
@@ -520,7 +518,7 @@ function ToolsAllowlistField({
         <span>Tools allowlist</span>
         <input
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => setEdited({ base: joined, value: e.target.value })}
           onBlur={() => {
             const next = draft
               .split(/[,;\n]+/)
@@ -528,7 +526,7 @@ function ToolsAllowlistField({
               .filter(Boolean)
               .slice(0, 5);
             onChange(next);
-            setDraft(next.join(", "));
+            setEdited(null);
           }}
           placeholder="tool_a, tool_b (max 5)"
         />

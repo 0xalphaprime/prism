@@ -53,7 +53,10 @@ export function ContextWorkspace() {
   const [focusOverride, setFocusOverride] = useState<ContextSourceKind | "all" | null>(
     null,
   );
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [moreToggle, setMoreToggle] = useState<{
+    param: string | null;
+    open: boolean;
+  } | null>(null);
 
   useEffect(() => {
     hydrate();
@@ -86,11 +89,12 @@ export function ContextWorkspace() {
   const focusKind: ContextSourceKind | "all" =
     focusOverride ?? (isContextKind(channelParam) ? channelParam : "all");
 
-  useEffect(() => {
-    if (isContextKind(channelParam) && !PRIMARY_KINDS.includes(channelParam)) {
-      setMoreOpen(true);
-    }
-  }, [channelParam]);
+  const defaultMoreOpen =
+    isContextKind(channelParam) && !PRIMARY_KINDS.includes(channelParam);
+  const moreOpen =
+    moreToggle && moreToggle.param === channelParam
+      ? moreToggle.open
+      : defaultMoreOpen;
 
   const active = useMemo(
     () => architectures.find((a) => a.id === activeId) ?? architectures[0],
@@ -278,7 +282,9 @@ export function ContextWorkspace() {
       <details
         className="context-workspace-more"
         open={moreOpen}
-        onToggle={(e) => setMoreOpen(e.currentTarget.open)}
+        onToggle={(e) =>
+          setMoreToggle({ param: channelParam, open: e.currentTarget.open })
+        }
       >
         <summary>More channels</summary>
         <div className="context-workspace-filters">

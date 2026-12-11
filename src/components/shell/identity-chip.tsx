@@ -7,12 +7,12 @@ export function IdentityChip() {
   const hydrated = useGraphStore((s) => s.hydrated);
   const renameLocalUser = useGraphStore((s) => s.renameLocalUser);
   const title = hydrated
-    ? `Last active ${new Date(user.updatedAt).toLocaleString()}`
-    : "Signed in";
+    ? `Operator · Last active ${new Date(user.updatedAt).toLocaleString()}`
+    : "Operator";
 
   return (
     <div className="identity-chip" title={title}>
-      <span className="identity-kicker">Signed in</span>
+      <span className="identity-kicker">OP</span>
       <input
         className="identity-name"
         value={user.name}

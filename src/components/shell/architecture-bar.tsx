@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
+import { IdentityChip } from "@/components/shell/identity-chip";
+import { connectionStatus } from "@/lib/connections";
 import type { StudentLabSeed } from "@/lib/student-lab";
 import { TEMPLATES } from "@/lib/templates";
 import { useGraphStore } from "@/store/graph-store";
 
 export function ArchitectureBar() {
+  const pathname = usePathname();
   const hydrate = useGraphStore((s) => s.hydrate);
   const hydrated = useGraphStore((s) => s.hydrated);
   const dirty = useGraphStore((s) => s.dirty);
@@ -28,6 +32,7 @@ export function ArchitectureBar() {
   const applyLabSeed = useGraphStore((s) => s.applyLabSeed);
   const fileRef = useRef<HTMLInputElement>(null);
   const moreRef = useRef<HTMLDetailsElement>(null);
+  const infoRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     hydrate();
@@ -99,20 +104,62 @@ export function ArchitectureBar() {
     [architectures, activeId],
   );
 
+  const providerLeds = useMemo(() => {
+    const conns = active?.connections ?? [];
+    const statusOf = (providerId: string) => {
+      const conn = conns.find(
+        (c) => c.kind === "provider" && c.config?.providerId === providerId,
+      );
+      return conn ? connectionStatus(conn) : "disconnected";
+    };
+    return [
+      { code: "GEM", id: "google", status: statusOf("google") },
+      { code: "CLD", id: "anthropic", status: statusOf("anthropic") },
+      { code: "OLL", id: "ollama", status: statusOf("ollama") },
+    ];
+  }, [active]);
+
   const closeMore = () => {
     if (moreRef.current) moreRef.current.open = false;
   };
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (moreRef.current) moreRef.current.open = false;
+        if (infoRef.current) infoRef.current.open = false;
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (moreRef.current?.open && !moreRef.current.contains(target)) {
+        moreRef.current.open = false;
+      }
+      if (infoRef.current?.open && !infoRef.current.contains(target)) {
+        infoRef.current.open = false;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
+
   if (!active) return null;
 
+  const isRoute = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
   return (
-    <div className="architecture-bar">
-      <div className="architecture-row">
-        <span className="architecture-label">Architecture</span>
-        <div className="architecture-flip">
+    <>
+      <div className="rack-center">
+        <div className="patch-picker">
+          <span className="patch-picker-k">PATCH</span>
           <button
             type="button"
-            className="btn btn-icon"
+            className="btn-icon"
             onClick={() => cycleArchitecture(-1)}
             title="Previous architecture"
             disabled={architectures.length < 2}
@@ -120,7 +167,7 @@ export function ArchitectureBar() {
             ‹
           </button>
           <select
-            className="architecture-select architecture-select-active"
+            className="patch-select"
             value={active.id}
             onChange={(e) => selectArchitecture(e.target.value)}
             aria-label="Architecture"
@@ -134,7 +181,7 @@ export function ArchitectureBar() {
           </select>
           <button
             type="button"
-            className="btn btn-icon"
+            className="btn-icon"
             onClick={() => cycleArchitecture(1)}
             title="Next architecture"
             disabled={architectures.length < 2}
@@ -143,210 +190,271 @@ export function ArchitectureBar() {
           </button>
         </div>
 
-        <span className={`architecture-dirty ${dirty ? "is-dirty" : ""}`}>
-          {dirty ? "Saving…" : "Saved"}
-        </span>
+        {dirty ? <span className="architecture-dirty">SYNC…</span> : null}
+
+        <nav className="rack-tabs" aria-label="Architecture views">
+          <Link href="/" className={`rack-tab${isRoute("/") ? " is-active" : ""}`}>
+            CANVAS
+          </Link>
+          <Link
+            href="/prompt"
+            className={`rack-tab${isRoute("/prompt") ? " is-active" : ""}`}
+          >
+            PROMPT
+          </Link>
+          <Link
+            href="/context"
+            className={`rack-tab${isRoute("/context") ? " is-active" : ""}`}
+          >
+            CONTEXT
+          </Link>
+          <Link
+            href="/trace"
+            className={`rack-tab${isRoute("/trace") ? " is-active" : ""}`}
+          >
+            TRACE:{active.runs.length}
+          </Link>
+          <Link
+            href="/connections"
+            className={`rack-tab${isRoute("/connections") ? " is-active" : ""}`}
+          >
+            CONN
+          </Link>
+        </nav>
+      </div>
+
+      <div className="rack-right">
+        <Link
+          href="/connections"
+          className="provider-led-strip"
+          title="Provider status — open Connections"
+        >
+          {providerLeds.map((p) => {
+            const tone =
+              p.status === "connected"
+                ? "is-green"
+                : p.status === "error"
+                  ? "is-red"
+                  : "is-gold";
+            return (
+              <span key={p.id} className="provider-led-item">
+                <span className={`hw-led ${tone}`} aria-hidden />
+                {p.code}
+              </span>
+            );
+          })}
+        </Link>
 
         <Link
           href="/build"
-          className="btn btn-accent"
+          className={`btn btn-sm${isRoute("/build") ? " btn-accent" : ""}`}
           title="Describe an archetype — Builder emits the graph"
         >
-          New architecture
-        </Link>
-        <Link href="/prompt" className="btn btn-accent">
-          Prompt
-        </Link>
-        <Link href="/context" className="btn btn-accent">
-          Context
+          + NEW
         </Link>
 
-        <div className="architecture-actions">
-          <Link href="/board" className="btn" title="Your board of members">
-            Board
-          </Link>
-          <Link href="/connections" className="btn">
-            Connections
-          </Link>
-          <Link href="/trace" className="btn btn-accent">
-            Trace ({active.runs.length})
-          </Link>
+        <details
+          ref={infoRef}
+          className="architecture-more"
+          onToggle={() => {
+            if (infoRef.current?.open && moreRef.current) {
+              moreRef.current.open = false;
+            }
+          }}
+        >
+          <summary className="btn btn-sm btn-ghost" title="Architecture metadata">
+            INFO
+          </summary>
+          <div className="architecture-more-menu architecture-info-popover">
+            <label className="field">
+              <span>Description</span>
+              <input
+                className="architecture-desc"
+                value={active.description}
+                onChange={(e) => setArchitectureMeta({ description: e.target.value })}
+                placeholder="Short description for this pathway"
+                aria-label="Architecture description"
+              />
+            </label>
+            <label className="field">
+              <span>Tags</span>
+              <input
+                className="architecture-tags"
+                value={active.tags.join(", ")}
+                onChange={(e) =>
+                  setArchitectureMeta({
+                    tags: e.target.value
+                      .split(",")
+                      .map((t) => t.trim())
+                      .filter(Boolean),
+                  })
+                }
+                placeholder="moa, debate…"
+                aria-label="Architecture tags"
+              />
+            </label>
+            <span className="architecture-owner" title="Owner (local identity)">
+              OWNER // {active.owner.name}
+            </span>
+          </div>
+        </details>
 
-          <details ref={moreRef} className="architecture-more">
-            <summary className="btn">More</summary>
-            <div className="architecture-more-menu">
-              <Link href="/context/prefs" className="btn" onClick={closeMore}>
-                Context prefs
-              </Link>
-              <select
-                className="architecture-select template-select"
-                defaultValue=""
-                onChange={(e) => {
-                  const id = e.target.value;
-                  if (id) createFromTemplate(id);
-                  e.target.value = "";
-                  closeMore();
-                }}
-                aria-label="New from template"
-              >
-                <option value="" disabled>
-                  Template…
+        <details
+          ref={moreRef}
+          className="architecture-more"
+          onToggle={() => {
+            if (moreRef.current?.open && infoRef.current) {
+              infoRef.current.open = false;
+            }
+          }}
+        >
+          <summary className="btn btn-sm">MORE</summary>
+          <div className="architecture-more-menu">
+            <Link href="/context/prefs" className="btn" onClick={closeMore}>
+              Context prefs
+            </Link>
+            <select
+              className="patch-select"
+              defaultValue=""
+              onChange={(e) => {
+                const id = e.target.value;
+                if (id) createFromTemplate(id);
+                e.target.value = "";
+                closeMore();
+              }}
+              aria-label="New from template"
+            >
+              <option value="" disabled>
+                Template…
+              </option>
+              {TEMPLATES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
                 </option>
-                {TEMPLATES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  const name = window.prompt("Rename architecture:", active.name);
-                  if (name !== null) renameArchitecture(name.trim() || active.name);
-                  closeMore();
-                }}
-              >
-                Rename
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  saveArchitecture();
-                  closeMore();
-                }}
-              >
-                Save
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  const name = window.prompt(
-                    "Save architecture as:",
-                    `${active.name} copy`,
-                  );
-                  if (name) saveArchitectureAs(name);
-                  closeMore();
-                }}
-              >
-                Save as
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  const name = window.prompt(
-                    "Blank starter name:",
-                    `Architecture ${architectures.length + 1}`,
-                  );
-                  if (name !== null) createArchitecture(name || undefined);
-                  closeMore();
-                }}
-              >
-                Blank starter
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  duplicateArchitecture();
-                  closeMore();
-                }}
-              >
-                Duplicate
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  const json = exportActiveArchitecture();
-                  if (!json) return;
-                  const blob = new Blob([json], { type: "application/json" });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = `${active.name.replace(/\s+/g, "-").toLowerCase()}.prism.json`;
-                  a.click();
-                  URL.revokeObjectURL(url);
-                  closeMore();
-                }}
-              >
-                Export
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  closeMore();
-                  fileRef.current?.click();
-                }}
-              >
-                Import
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Delete architecture “${active.name}”? This cannot be undone.`,
-                    )
-                  ) {
-                    deleteArchitecture();
-                  }
-                  closeMore();
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </details>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                const name = window.prompt("Rename architecture:", active.name);
+                if (name !== null) renameArchitecture(name.trim() || active.name);
+                closeMore();
+              }}
+            >
+              Rename
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                saveArchitecture();
+                closeMore();
+              }}
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                const name = window.prompt(
+                  "Save architecture as:",
+                  `${active.name} copy`,
+                );
+                if (name) saveArchitectureAs(name);
+                closeMore();
+              }}
+            >
+              Save as
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                const name = window.prompt(
+                  "Blank starter name:",
+                  `Architecture ${architectures.length + 1}`,
+                );
+                if (name !== null) createArchitecture(name || undefined);
+                closeMore();
+              }}
+            >
+              Blank starter
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                duplicateArchitecture();
+                closeMore();
+              }}
+            >
+              Duplicate
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                const json = exportActiveArchitecture();
+                if (!json) return;
+                const blob = new Blob([json], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `${active.name.replace(/\s+/g, "-").toLowerCase()}.prism.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                closeMore();
+              }}
+            >
+              Export
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                closeMore();
+                fileRef.current?.click();
+              }}
+            >
+              Import
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    `Delete architecture “${active.name}”? This cannot be undone.`,
+                  )
+                ) {
+                  deleteArchitecture();
+                }
+                closeMore();
+              }}
+            >
+              Delete
+            </button>
+          </div>
+        </details>
 
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              const text = await file.text();
-              importArchitectureJson(text);
-            }}
-          />
-        </div>
-      </div>
+        <IdentityChip />
 
-      <div className="architecture-row architecture-meta-row">
-        <span className="architecture-label">Meta</span>
         <input
-          className="architecture-name architecture-desc"
-          value={active.description}
-          onChange={(e) => setArchitectureMeta({ description: e.target.value })}
-          placeholder="Short description for this pathway"
-          aria-label="Architecture description"
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            const text = await file.text();
+            importArchitectureJson(text);
+          }}
         />
-        <input
-          className="architecture-name architecture-tags"
-          value={active.tags.join(", ")}
-          onChange={(e) =>
-            setArchitectureMeta({
-              tags: e.target.value
-                .split(",")
-                .map((t) => t.trim())
-                .filter(Boolean),
-            })
-          }
-          placeholder="tags: moa, debate…"
-          aria-label="Architecture tags"
-        />
-        <span className="architecture-owner" title="Owner (local identity)">
-          {active.owner.name}
-        </span>
       </div>
-    </div>
+    </>
   );
 }

@@ -34,7 +34,13 @@ export function ContextSourceNode({
     return (
       <div className={`prism-node tone-context ${selected ? "is-selected" : ""}`}>
         <Handle type="source" position={Position.Bottom} className="prism-handle" />
-        <h3 className="prism-node-label">{data.label}</h3>
+        <div className="prism-node-bar">
+          <span className="prism-node-ch">SRC // FEED</span>
+          <span className="prism-node-right">{data.status}</span>
+        </div>
+        <div className="prism-node-body">
+          <h3 className="prism-node-label">{data.label}</h3>
+        </div>
       </div>
     );
   }
@@ -44,25 +50,30 @@ export function ContextSourceNode({
       className={`prism-node tone-context context-source-node context-source-compact ${selected ? "is-selected" : ""} ${count > 0 ? "has-context" : ""}`}
     >
       <Handle type="source" position={Position.Bottom} className="prism-handle" />
-      <div className="prism-node-top">
-        <span className="prism-node-kind">{sourceKind}</span>
-        <span className={`prism-status status-${data.status}`}>{data.status}</span>
+      <div className="prism-node-bar">
+        <span className="prism-node-ch">
+          <span className={`hw-led ${count > 0 ? "is-green" : "is-gold"}`} aria-hidden />
+          SRC // {sourceKind}
+        </span>
+        <span className="prism-node-right">{count}</span>
       </div>
-      <h3 className="prism-node-label">{data.label}</h3>
-      <p className="prism-node-sub">{meta.hint}</p>
+      <div className="prism-node-body">
+        <h3 className="prism-node-label">{data.label}</h3>
+        <p className="prism-node-sub">{meta.hint}</p>
 
-      <ContextCountFooter
-        count={count}
-        href={href}
-        empty={`No attachments yet — open the workspace to add ${meta.label.toLowerCase()}.`}
-      >
-        {attached.map((item) => (
-          <li key={`${item.id}-${item.attachedAt}`}>
-            <span>{item.title}</span>
-            {item.payload?.text ? <em>text</em> : null}
-          </li>
-        ))}
-      </ContextCountFooter>
+        <ContextCountFooter
+          count={count}
+          href={href}
+          empty={`No attachments yet — open the workspace to add ${meta.label.toLowerCase()}.`}
+        >
+          {attached.map((item) => (
+            <li key={`${item.id}-${item.attachedAt}`}>
+              <span>{item.title}</span>
+              {item.payload?.text ? <em>text</em> : null}
+            </li>
+          ))}
+        </ContextCountFooter>
+      </div>
     </div>
   );
 }

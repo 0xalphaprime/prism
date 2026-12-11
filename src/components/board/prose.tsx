@@ -1,17 +1,24 @@
 import type { ReactNode } from "react";
 
 /**
- * Shows model-written text with headings, bold, and lists. Everything is
- * rendered as text nodes, so nothing a model or a web page wrote can run.
+ * Shows model-written text with headings, bold, inline [S1] citation pills,
+ * and lists. Everything is rendered as text nodes, so nothing a model or a
+ * web page wrote can run.
  */
 
 function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const parts = text.split(/(\*\*[^*\n]+\*\*)/g);
+  const parts = text.split(/(\*\*[^*\n]+\*\*|\[S\d+\])/g);
   parts.forEach((part, i) => {
     if (!part) return;
     if (/^\*\*[^*\n]+\*\*$/.test(part)) {
       out.push(<strong key={`${keyBase}-${i}`}>{part.slice(2, -2)}</strong>);
+    } else if (/^\[S\d+\]$/.test(part)) {
+      out.push(
+        <span key={`${keyBase}-${i}`} className="board-citation" title={`Source ${part.slice(1, -1)}`}>
+          {part.slice(1, -1)}
+        </span>,
+      );
     } else {
       out.push(part);
     }

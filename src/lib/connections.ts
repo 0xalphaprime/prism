@@ -67,6 +67,17 @@ export const CONNECTION_PRESETS: Omit<PrismConnection, "id" | "updatedAt">[] = [
   },
   {
     kind: "provider",
+    label: "Google (Gemini)",
+    feeds: ["apis", "knowledge"],
+    enabled: true,
+    config: {
+      providerId: "google",
+      note: "Gemini OpenAI-compat API",
+      envKey: "GEMINI_API_KEY",
+    },
+  },
+  {
+    kind: "provider",
     label: "OpenRouter",
     feeds: ["apis", "skills", "knowledge"],
     enabled: true,

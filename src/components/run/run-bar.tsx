@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { nextSteppable } from "@/lib/run-graph";
 import { useGraphStore } from "@/store/graph-store";
 
@@ -10,6 +10,7 @@ export function RunBar() {
   const router = useRouter();
   const pathname = usePathname();
   const onTrace = pathname === "/trace";
+  const toolsRef = useRef<HTMLDetailsElement>(null);
   const loadStarterIntoActive = useGraphStore((s) => s.loadStarterIntoActive);
   const resetRunState = useGraphStore((s) => s.resetRunState);
   const saveArchitecture = useGraphStore((s) => s.saveArchitecture);
@@ -31,12 +32,52 @@ export function RunBar() {
     if (!onTrace) router.push("/trace");
   };
 
+  const closeTools = () => {
+    if (toolsRef.current) toolsRef.current.open = false;
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && toolsRef.current) toolsRef.current.open = false;
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        toolsRef.current?.open &&
+        !toolsRef.current.contains(e.target as Node)
+      ) {
+        toolsRef.current.open = false;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
+
   return (
     <div className="run-bar">
       <div className="run-bar-group">
         <button
           type="button"
           className="btn btn-primary"
+          disabled={runBusy || !canStep}
+          title={
+            runBusy
+              ? "Run in progress"
+              : "Execute the entire pathway until synthesis completes"
+          }
+          onClick={() => {
+            jumpToTrace();
+            void runAll();
+          }}
+        >
+          {runBusy ? "● RUNNING…" : "▶ RUN ALL"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-accent"
           disabled={runBusy || !canStep}
           title={
             runBusy
@@ -50,61 +91,72 @@ export function RunBar() {
             void stepRun();
           }}
         >
-          {runBusy ? "Running…" : "Step"}
+          ⏭ STEP
         </button>
         <button
           type="button"
-          className="btn btn-primary"
-          disabled={runBusy || !canStep}
-          title={
-            runBusy
-              ? "Run in progress"
-              : "Walk the pathway until Judge finishes or an error stops it"
-          }
-          onClick={() => {
-            jumpToTrace();
-            void runAll();
-          }}
-        >
-          Run all
-        </button>
-        <button type="button" className="btn" onClick={resetRunState} disabled={runBusy}>
-          Reset run
-        </button>
-        <button
-          type="button"
-          className="btn btn-accent"
-          onClick={() => {
-            recordRunStub();
-            jumpToTrace();
-          }}
-          title="Save a pathway checkpoint without executing"
+          className="btn"
+          onClick={resetRunState}
           disabled={runBusy}
+          title="Clear node outputs and reset run status"
         >
-          Log checkpoint
-        </button>
-        <Link href="/trace" className="btn">
-          Trace
-        </Link>
-      </div>
-      <div className="run-bar-group">
-        {!onTrace ? (
-          <button type="button" className="btn" onClick={() => relayoutFlow()}>
-            Clean layout
-          </button>
-        ) : (
-          <Link href="/" className="btn">
-            Graph
-          </Link>
-        )}
-        <button type="button" className="btn" onClick={saveArchitecture}>
-          Save architecture
+          ↺ RESET
         </button>
         {!onTrace ? (
-          <button type="button" className="btn" onClick={loadStarterIntoActive}>
-            Reset to starter shape
+          <button
+            type="button"
+            className="btn"
+            onClick={() => relayoutFlow()}
+            title="Auto-align module grid layout"
+          >
+            ⊞ LAYOUT
           </button>
         ) : null}
+
+        <details ref={toolsRef} className="run-tools-menu">
+          <summary className="btn">TOOLS</summary>
+          <div className="run-tools-popover">
+            {onTrace ? (
+              <Link href="/" className="btn" onClick={closeTools}>
+                Back to canvas
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              className="btn"
+              disabled={runBusy}
+              onClick={() => {
+                recordRunStub();
+                closeTools();
+                jumpToTrace();
+              }}
+            >
+              Log checkpoint
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                saveArchitecture();
+                closeTools();
+              }}
+            >
+              Save patch
+            </button>
+            {!onTrace ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  loadStarterIntoActive();
+                  closeTools();
+                }}
+              >
+                Reset to starter shape
+              </button>
+            ) : null}
+          </div>
+        </details>
       </div>
     </div>
   );

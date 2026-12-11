@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { boardApi, errorText } from "@/components/board/board-api";
 import { SearchStatus } from "@/components/board/search-status";
-import { SessionIntake, SessionList } from "@/components/board/session-intake";
+import { SessionIntake, SPEED_LABEL } from "@/components/board/session-intake";
 import type { DecisionRow, SessionSummary } from "@/lib/board/types";
 
 function StandingCard() {
@@ -51,14 +51,13 @@ function StandingCard() {
 
   const dirty = saved !== null && text !== saved;
   return (
-    <details className="board-card board-standing" open={Boolean(saved)}>
+    <details className="board-card board-standing">
       <summary>
-        <h2>Standing context</h2>
+        <h2>Standing Context ({text.length.toLocaleString()} chars)</h2>
       </summary>
       <p className="sheet-help">
-        What everyone should always know about you and the business: what you are building, what you
-        will not do, the constraints that do not change. Copied into each new session and read by
-        every member, the Chair and the generalist.
+        Baseline facts about you and the business copied into every session and read by every seat,
+        the Chair, and the generalist.
       </p>
       {error ? (
         <p className="board-error" role="alert">
@@ -70,19 +69,19 @@ function StandingCard() {
         aria-label="Standing context"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Leave empty if you would rather put everything in the material each time."
+        placeholder="Leave empty if you prefer putting everything in the shared dossier each time."
       />
       <div className="board-actions">
         <button type="button" className="btn btn-accent" disabled={!dirty || busy} onClick={save}>
-          {busy ? "Saving…" : "Save"}
+          {busy ? "SAVING…" : "SAVE STANDING"}
         </button>
         <span className={`board-dirty${dirty ? " is-dirty" : ""}`}>
-          {dirty ? "Unsaved changes" : saved !== null ? `${text.length.toLocaleString()} characters` : ""}
+          {dirty ? "UNSAVED CHANGES" : saved !== null ? `${text.length.toLocaleString()} CHARS` : ""}
         </span>
       </div>
       {file ? (
         <p className="board-path">
-          File: <code>{file}</code>
+          FILE: <code>{file}</code>
         </p>
       ) : null}
     </details>
@@ -91,7 +90,7 @@ function StandingCard() {
 
 export function BoardHome() {
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null);
-  const [looseEnds, setLooseEnds] = useState(0);
+  const [decisions, setDecisions] = useState<DecisionRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -102,7 +101,7 @@ export function BoardHome() {
         if (cancelled) return;
         setSessions(data.sessions.filter((row) => row.kind === "board"));
         const decided = await boardApi<{ decisions: DecisionRow[] }>("/api/board/decisions");
-        if (!cancelled) setLooseEnds(decided.decisions.filter((row) => row.looseEnd).length);
+        if (!cancelled) setDecisions(decided.decisions);
       } catch (err) {
         if (!cancelled) setError(errorText(err));
       }
@@ -113,21 +112,103 @@ export function BoardHome() {
     };
   }, []);
 
+  const looseBySession = new Set(
+    decisions.filter((row) => row.looseEnd).map((row) => row.id),
+  );
+  const statusBySession = new Map(
+    decisions.map((row) => [row.id, row.decision.status]),
+  );
+  const looseCount = looseBySession.size;
+
+  const flightLog = (
+    <div className="hw-panel">
+      <div className="hw-panel-bar">
+        <span>
+          <span
+            className={`hw-led ${looseCount > 0 ? "is-gold" : "is-green"}`}
+            aria-hidden
+          />{" "}
+          FLIGHT LOG // SESSIONS &amp; LOOSE ENDS
+        </span>
+        <span>{looseCount > 0 ? `${looseCount} CALL DUE` : `${sessions?.length ?? 0} TOTAL`}</span>
+      </div>
+      <div style={{ padding: "0.35rem 0.55rem 0.65rem" }}>
+        {sessions === null ? (
+          <p className="sheet-help" style={{ padding: "0.5rem" }}>
+            Loading flight log…
+          </p>
+        ) : sessions.length === 0 ? (
+          <p className="sheet-help" style={{ padding: "0.5rem" }}>
+            No deliberations logged yet. Enter a decision on the Input Deck and press ▶ CONVENE
+            BOARD.
+          </p>
+        ) : (
+          <table className="board-log-table">
+            <thead>
+              <tr>
+                <th>DECISION / SEATS</th>
+                <th>MODE</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sessions.slice(0, 12).map((s) => {
+                const isLoose = looseBySession.has(s.id);
+                const decisionStatus = statusBySession.get(s.id);
+                const tagCls = isLoose
+                  ? "is-hold"
+                  : decisionStatus === "decided" || s.finished
+                    ? "is-ok"
+                    : "is-idle";
+                const tagText = isLoose
+                  ? "CALL DUE"
+                  : decisionStatus
+                    ? decisionStatus.toUpperCase()
+                    : s.finished
+                      ? "FINISHED"
+                      : "ACTIVE";
+                return (
+                  <tr key={s.id} className={isLoose ? "is-loose" : undefined}>
+                    <td>
+                      <Link href={`/board/session/${s.id}`} className="board-log-link">
+                        {s.title}
+                      </Link>
+                      <div className="board-log-sub">
+                        {s.members.length} SEATS ·{" "}
+                        {new Date(s.createdAt).toLocaleDateString()}
+                      </div>
+                    </td>
+                    <td>{SPEED_LABEL[s.speed ?? "standard"]}</td>
+                    <td>
+                      <span className={`board-tag ${tagCls}`}>{tagText}</span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <section className="page-workspace board-workspace">
       <header className="page-workspace-header">
         <div>
-          <p className="sheet-kicker">Board</p>
-          <h1>Your board</h1>
+          <p className="sheet-kicker">BOARD-CONSOLE // INDEPENDENT DELIBERATION</p>
+          <h1>Personal Board Console</h1>
           <p className="sheet-help">
-            A standing set of members who read the same material and see different things in it. You
-            bring a decision; each gives an opinion without seeing the others; the Chair lays out where
-            they disagree and recommends. You decide.
+            Arm persistent advisory seats above. Each seat reads the same dossier and writes an
+            isolated opinion before the Chair synthesizes disagreements.
           </p>
         </div>
         <div className="board-actions">
+          <Link href="/board/decisions" className="btn">
+            DECISIONS {looseCount > 0 ? `(${looseCount} DUE)` : ""}
+          </Link>
           <Link href="/board/members" className="btn">
-            Edit members
+            EDIT SEATS
           </Link>
         </div>
       </header>
@@ -140,20 +221,9 @@ export function BoardHome() {
         </p>
       ) : null}
 
-      {looseEnds ? (
-        <p className="board-hold">
-          {looseEnds === 1 ? "1 decision is" : `${looseEnds} decisions are`} waiting on you.{" "}
-          <Link href="/board/decisions">See loose ends</Link>
-        </p>
-      ) : null}
+      <SessionIntake kind="board" rightSlot={flightLog} />
 
-      <SessionIntake kind="board" />
       <StandingCard />
-
-      <div className="board-card">
-        <h2>Sessions</h2>
-        <SessionList sessions={sessions} empty="No sessions yet." />
-      </div>
     </section>
   );
 }

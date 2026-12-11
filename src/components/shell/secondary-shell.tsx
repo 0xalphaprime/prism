@@ -1,11 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { ArchitectureBar } from "@/components/shell/architecture-bar";
-import { BrandMark } from "@/components/shell/brand-mark";
 import { IdentityChip } from "@/components/shell/identity-chip";
-import { ModeChip } from "@/components/shell/mode-chip";
+import { ModeSwitcher } from "@/components/shell/mode-chip";
 
 type SecondaryShellProps = {
   title: string;
@@ -18,25 +18,35 @@ export function SecondaryShell({ title, children }: SecondaryShellProps) {
 
   return (
     <div className={`secondary-shell${evalMode ? " is-eval-mode" : ""}`}>
-      <header className="brand-bar">
-        <BrandMark />
-        <div className="brand-copy">
-          <p className="brand-name">Prism</p>
-          {evalMode ? (
-            <ModeChip current label="Eval" title="Eval mode" />
-          ) : (
-            <p className="brand-tag">{title}</p>
-          )}
+      <header className="rack-header">
+        <div className="rack-left">
+          <Link href="/" className="rack-brand" title="Prism — back to workbench">
+            <span className="rack-mark" aria-hidden>
+              ▲
+            </span>
+            <span className="rack-word">PRISM</span>
+            <span className="rack-unit">
+              {evalMode ? "// EVAL-BENCH" : `// ${title.toUpperCase()}`}
+            </span>
+          </Link>
+          <ModeSwitcher active={evalMode ? "eval" : "lab"} />
         </div>
-        <div className="brand-actions">
-          {evalMode ? null : (
-            <ModeChip href="/eval" label="Eval" title="Switch to Eval mode" />
-          )}
-          <ModeChip href="/" label="Graph" inverse title="Back to graph" />
-          <IdentityChip />
-        </div>
+
+        {evalMode ? (
+          <>
+            <div className="rack-center">
+              <span className="rack-unit">
+                CALIBRATED MULTI-ARCHITECTURE COMPARATOR · BLIND PAIRWISE
+              </span>
+            </div>
+            <div className="rack-right">
+              <IdentityChip />
+            </div>
+          </>
+        ) : (
+          <ArchitectureBar />
+        )}
       </header>
-      {evalMode ? null : <ArchitectureBar />}
       <main className="secondary-shell-main">{children}</main>
     </div>
   );
