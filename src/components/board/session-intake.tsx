@@ -13,7 +13,7 @@ import type {
   SessionSummary,
 } from "@/lib/board/types";
 import { loadProviderPrefs } from "@/lib/provider-prefs";
-import { defaultModelForProvider, modelLabel } from "@/lib/providers";
+import { CHAIR_MODEL_DEFAULT, defaultModelForProvider, modelLabel } from "@/lib/providers";
 
 const MODEL_KEY = "prism.board.model";
 
@@ -30,6 +30,27 @@ export function loadBoardModel(): string {
 export function saveBoardModel(model: string) {
   try {
     window.localStorage.setItem(MODEL_KEY, model);
+  } catch {
+    // not being able to remember the choice is harmless
+  }
+}
+
+const CHAIR_MODEL_KEY = "prism.board.chairModel";
+
+/** The Chair's model: the last one picked, else Opus 5.5. */
+export function loadChairModel(): string {
+  try {
+    const saved = window.localStorage.getItem(CHAIR_MODEL_KEY);
+    if (saved) return saved;
+  } catch {
+    // fall through to the default
+  }
+  return CHAIR_MODEL_DEFAULT;
+}
+
+export function saveChairModel(model: string) {
+  try {
+    window.localStorage.setItem(CHAIR_MODEL_KEY, model);
   } catch {
     // not being able to remember the choice is harmless
   }
@@ -87,6 +108,7 @@ export function SessionIntake({
   const [question, setQuestion] = useState("");
   const [material, setMaterial] = useState("");
   const [model, setModel] = useState("");
+  const [chairModel, setChairModel] = useState("");
   const [speed, setSpeed] = useState<SessionSpeed>("standard");
   const [generalist, setGeneralist] = useState(false);
   const [crossExam, setCrossExam] = useState(false);
@@ -117,6 +139,7 @@ export function SessionIntake({
           setPicked(first ? [first.slug] : []);
         }
         setModel(loadBoardModel());
+        setChairModel(loadChairModel());
       } catch (err) {
         if (!cancelled) setError(errorText(err));
       }
@@ -138,6 +161,7 @@ export function SessionIntake({
     setError(null);
     try {
       saveBoardModel(model);
+      if (board && chairModel) saveChairModel(chairModel);
       const data = await boardApi<{ id: string }>("/api/board/sessions", {
         method: "POST",
         body: {
@@ -145,6 +169,7 @@ export function SessionIntake({
           question,
           material,
           model,
+          chairModel: board ? chairModel || undefined : undefined,
           members: picked,
           speed: board ? speed : undefined,
           rounds: board
@@ -181,6 +206,7 @@ export function SessionIntake({
 
   const rulesSummary = [
     model ? modelLabel(model) : null,
+    board && chairModel ? `CHAIR ${modelLabel(chairModel)}` : null,
     fast ? "NO SEARCH" : `${searches}×${pages} BUDGET`,
     ...activeExtras,
   ]
@@ -298,6 +324,12 @@ export function SessionIntake({
                 <span>Session Model</span>
                 <ModelSelect value={model} onChange={setModel} />
               </label>
+              {board ? (
+                <label className="field">
+                  <span>Chair Model</span>
+                  <ModelSelect value={chairModel} onChange={setChairModel} />
+                </label>
+              ) : null}
               {fast ? null : (
                 <>
                   <label className="field">
@@ -427,7 +459,7 @@ export function SessionIntake({
         <div className="board-trigger-bar">
           <span className="board-member-meta">
             {model ? `MODEL // ${modelLabel(model)}` : "SELECT MODEL"} · ISOLATED OPINIONS → CHAIR
-            MEMO
+            MEMO{board && chairModel ? ` // ${modelLabel(chairModel)}` : ""}
           </span>
           <button
             type="button"
