@@ -256,6 +256,11 @@ async function runStep(
   return outcome;
 }
 
+/** The Chair's model: the session's chairModel when set, else the session model. */
+export function chairModelFor(meta: Pick<SessionMeta, "model" | "chairModel">): string {
+  return meta.chairModel?.trim() || meta.model;
+}
+
 async function ask(deps: RunnerDeps, model: string, prompt: Composed) {
   const reply = await deps.chat({
     model,
@@ -574,7 +579,7 @@ export async function runMapStep(id: string, deps: RunnerDeps, opts: StepOpts = 
   await resetSecondSitting(meta, root, { keepMap: true });
   return runStep(chairLane(meta, root), "map", deps, opts, async () => {
     const prompt = mapPrompt({ brief: brief(meta), opinions });
-    const reply = await ask(deps, meta.model, prompt);
+    const reply = await ask(deps, chairModelFor(meta), prompt);
     const points = parseMap(reply.content, meta.members.map((m) => m.name));
     await writeMap(id, { points, createdAt: now() }, root);
     return { model: reply.model, saw: prompt.saw };
@@ -834,7 +839,7 @@ export async function runChairStep(id: string, deps: RunnerDeps, opts: StepOpts 
 
   return runStep(chairLane(meta, root), "memo", deps, opts, async () => {
     const prompt = chairPrompt({ brief: brief(meta), opinions });
-    const reply = await ask(deps, meta.model, prompt);
+    const reply = await ask(deps, chairModelFor(meta), prompt);
     await writeChairMemo(id, `${reply.content}\n`, root);
     return { model: reply.model, saw: prompt.saw };
   });

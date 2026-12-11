@@ -156,6 +156,12 @@ const CURATED_MODEL_OPTIONS: ModelOption[] = [
   { ref: "xai:grok-2-latest", label: "Grok 2", provider: "xai", tier: "standard" },
   { ref: "xai:grok-3-mini", label: "Grok 3 mini", provider: "xai", tier: "cheap" },
   {
+    ref: "anthropic:claude-opus-5-5",
+    label: "Claude Opus 5.5",
+    provider: "anthropic",
+    tier: "premium",
+  },
+  {
     ref: "anthropic:claude-opus-5",
     label: "Claude Opus 5",
     provider: "anthropic",
@@ -196,6 +202,12 @@ const CURATED_MODEL_OPTIONS: ModelOption[] = [
     label: "GPT-4o (via OR)",
     provider: "openrouter",
     tier: "standard",
+  },
+  {
+    ref: "openrouter:anthropic/claude-opus-5.5",
+    label: "Claude Opus 5.5 (via OR)",
+    provider: "openrouter",
+    tier: "premium",
   },
   {
     ref: "openrouter:anthropic/claude-opus-5",
@@ -273,6 +285,7 @@ const REMAP_TO_OPENROUTER: Record<string, ModelRef> = {
   "openai:gpt-4o": "openrouter:openai/gpt-4o",
   "openai:gpt-5.6-sol": "openrouter:openai/gpt-5.6-sol",
   "openai:o3-mini": "openrouter:openai/gpt-4o-mini",
+  "anthropic:claude-opus-5-5": "openrouter:anthropic/claude-opus-5.5",
   "anthropic:claude-opus-5": "openrouter:anthropic/claude-opus-5",
   "anthropic:claude-sonnet-4-5": "openrouter:anthropic/claude-sonnet-4",
   "anthropic:claude-haiku-4-5-20251001": "openrouter:anthropic/claude-haiku-4.5",
@@ -281,6 +294,9 @@ const REMAP_TO_OPENROUTER: Record<string, ModelRef> = {
   "xai:grok-3-mini": "openrouter:x-ai/grok-3-mini",
   "xai:grok-2-latest": "openrouter:x-ai/grok-3-mini",
 };
+
+/** Board Chair default: the frontier model that reads every opinion and writes the memo. */
+export const CHAIR_MODEL_DEFAULT: ModelRef = "anthropic:claude-opus-5-5";
 
 export function defaultModelForProvider(provider: ProviderId): ModelRef {
   return DEFAULT_MODEL_BY_PROVIDER[provider] ?? "openai:gpt-4o-mini";

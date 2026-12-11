@@ -231,6 +231,8 @@ export type SessionMeta = {
   approveSearches: boolean;
   /** Model ref (`provider:model`) used unless a member overrides it. */
   model: string;
+  /** Model the Chair uses for the disagreement map and the memo. Empty means `model`. */
+  chairModel?: string;
   limits: ResearchLimits;
   members: SessionSeat[];
   createdAt: number;
@@ -250,6 +252,8 @@ export type SessionDraft = {
   sensitive?: boolean;
   approveSearches?: boolean;
   model: string;
+  /** Board only. The Chair's model; empty means the session model. */
+  chairModel?: string;
   limits?: Partial<ResearchLimits>;
   members: string[];
 };

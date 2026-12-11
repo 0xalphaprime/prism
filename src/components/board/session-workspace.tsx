@@ -954,6 +954,7 @@ export function SessionWorkspace({ id }: { id: string }) {
           <h1>{view.title}</h1>
           <p className="sheet-help">
             {when(view.createdAt)} · {modelLabel(view.model)}
+            {board && view.chairModel ? ` · Chair ${modelLabel(view.chairModel)}` : ""}
             {board && view.speed === "fast"
               ? " · no outside research"
               : view.approveSearches

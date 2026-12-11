@@ -195,6 +195,7 @@ export async function createSession(
   }
   const model = typeof draft.model === "string" ? draft.model.trim() : "";
   if (!model) throw new BoardStoreError("Choose a model");
+  const chairModel = typeof draft.chairModel === "string" ? draft.chairModel.trim() : "";
 
   const speed =
     kind === "board" && (draft.speed === "fast" || draft.speed === "deep") ? draft.speed : "standard";
@@ -253,6 +254,7 @@ export async function createSession(
     sensitive,
     approveSearches: sensitive || Boolean(draft.approveSearches),
     model,
+    chairModel: kind === "board" && chairModel && chairModel !== model ? chairModel : undefined,
     limits: clampLimits(draft.limits),
     members: snapshots.map(({ slug, name, title: t, model: m }) => ({
       slug,
