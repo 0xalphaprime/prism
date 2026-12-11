@@ -17,17 +17,17 @@ import { BUILT_IN_PRESETS } from "@/lib/node-presets";
 import { EVAL_ARCHITECTURES } from "./graphs";
 import { getEvalSet, SAMPLE_LEFTOVERS_SET_ID } from "./sets";
 
-const expectedPrimary = `ollama:${process.env.PRIMARY_MODEL?.trim() || "muse-glimmer:30b"}`;
+const expectedPrimary = `ollama:${process.env.PRIMARY_MODEL?.trim() || "inkling-2-mini:26b-a5b-iq4_NL"}`;
 
 describe("Foundry PRIMARY defaults", () => {
-  it("student and Ollama default resolve to PRIMARY (Muse), not Lightning", () => {
+  it("student and Ollama default resolve to PRIMARY (Inkling 2 Mini), not Lightning", () => {
     assert.equal(PRIMARY_MODEL, expectedPrimary);
     assert.equal(STUDENT_MODEL, PRIMARY_MODEL);
     assert.equal(DEFAULT_MODEL_BY_PROVIDER.ollama, PRIMARY_MODEL);
     assert.notEqual(STUDENT_MODEL, PRIOR_STUDENT_MODEL);
   });
 
-  it("catalog lists PRIMARY first among Ollama and keeps Lightning opt-in", () => {
+  it("catalog lists PRIMARY first among Ollama and keeps prior models opt-in", () => {
     const ollama = MODEL_OPTIONS.filter((m) => m.provider === "ollama");
     assert.equal(ollama[0]?.ref, PRIMARY_MODEL);
     assert.ok(MODEL_OPTIONS.some((m) => m.ref === "ollama:muse128"));

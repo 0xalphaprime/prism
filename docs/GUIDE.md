@@ -249,14 +249,14 @@ Recommended first path:
 
 Use this when you want inspectable exhaust for the local student — not a LoRA run.
 
-**Student = Foundry PRIMARY (Muse), not Lightning-as-daily.** The “Nemo” tiles keep their historical name but run `PRIMARY_MODEL` — default `muse-glimmer:30b` (alias `muse128`, Q4_K_M, 128K). Every student / Ollama default resolves to PRIMARY unless a lane explicitly says otherwise. Lightning (`nemotron-3.5-lightning:latest`) is `PRIOR_STUDENT_MODEL`: it stays in the model picker, but only a lane that explicitly opts in uses it. Saved Student-vs-teachers graphs are re-pinned to PRIMARY on load.
+**Student = Foundry PRIMARY (Inkling 2 Mini), not Lightning-as-daily.** The “Nemo” tiles keep their historical name but run `PRIMARY_MODEL` — default `inkling-2-mini:26b-a5b-iq4_NL` (IQ4_NL, 524K). If your Ollama node serves a tuned alias with baked `num_ctx`/sampling so every client shares one GPU runner, set `PRIMARY_MODEL` to that alias in `.env.local`. Every student / Ollama default resolves to PRIMARY unless a lane explicitly says otherwise. Muse (`muse128`) and Lightning (`nemotron-3.5-lightning:latest`, `PRIOR_STUDENT_MODEL`) stay in the model picker as explicit opt-ins. Saved Student-vs-teachers graphs are re-pinned to PRIMARY on load.
 
 | Env key | Default | Used by |
 |---------|---------|---------|
-| `PRIMARY_MODEL` | `muse-glimmer:30b` | Student + second-pass student, Nemo preset, eval graphs, Ollama channel default |
-| `PRIMARY_ALIAS` | `muse128` | Docs parity only — Prism doesn't read it |
-| `PRIMARY_QUANT` | `Q4_K_M` | Docs parity only — Prism doesn't read it |
-| `PRIMARY_CTX` | `128000` | Docs parity only — Prism doesn't read it |
+| `PRIMARY_MODEL` | `inkling-2-mini:26b-a5b-iq4_NL` | Student + second-pass student, Nemo preset, eval graphs, Ollama channel default |
+| `PRIMARY_ALIAS` | _(optional)_ | Docs parity only — Prism doesn't read it |
+| `PRIMARY_QUANT` | `IQ4_NL` | Docs parity only — Prism doesn't read it |
+| `PRIMARY_CTX` | `524288` | Docs parity only — Prism doesn't read it |
 | `PRIOR_STUDENT_MODEL` | `nemotron-3.5-lightning:latest` | Explicit opt-in lanes only |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434/v1` | Where the Ollama refs are served |
 
@@ -272,7 +272,7 @@ Seeded lab card: the fictional `sample-polarity-1` (in the public `sample-leftov
 4. **Step** (or **Run all**) — you land on **Trace**. Spine plus cells: Hub → specialists → Judge → **Nemo after Judge**. First pass: Step, not Run all. Teacher/Critic **must not** list Nemo in **saw** — isolation fail skips the student causal row. Second-pass Nemo **should** list Hub, first Nemo, teachers, and Judge — that hop is the “can it answer better with the pack?” check.
 5. Distill target is Judge **keep / omit / never-say** chips (and the JSON trailer), not the essay → Foundry `SYSTEM.md`, then `run_eval.py --think`. Do **not** paste Judge prose into the *isolated* student prompt. Causal pack is Hub+intent → first Nemo when isolation holds. **Nemo after Judge** is `includeInSamples: false` — it may ingest the Judge card; it is not the SFT row.
 
-Nemo talks to Foundry via `OLLAMA_BASE_URL`. **Production pin: Foundry over Tailscale, `OLLAMA_BASE_URL=http://100.78.81.94:11434/v1`.** The code default stays `http://127.0.0.1:11434/v1` for local dev; set the env to hit Foundry. Foundry must have the PRIMARY tag pulled (`ollama list` shows `muse-glimmer:30b` / `muse128`). If Verify shows Ollama down, the student node errors loudly; teachers can still run.
+Nemo talks to Foundry via `OLLAMA_BASE_URL`. **Production pin: Foundry over Tailscale, `OLLAMA_BASE_URL=http://100.78.81.94:11434/v1`.** The code default stays `http://127.0.0.1:11434/v1` for local dev; set the env to hit Foundry. Foundry must have the PRIMARY tag (or your local `PRIMARY_MODEL` alias) pulled (`ollama list`). If Verify shows Ollama down, the student node errors loudly; teachers can still run.
 
 If the graph grid is empty over a Tailscale URL, Next blocked the client JS — hard-refresh after `allowedDevOrigins` includes that host (see README).
 
