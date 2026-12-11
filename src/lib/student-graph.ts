@@ -9,7 +9,7 @@ export const STUDENT_NODE_ID = "student";
 export const INFORMED_NODE_ID = "informed";
 export const HUB_ONLY_SPECIALIST_IDS = ["teacher", "critique"] as const;
 
-/** Student = Foundry PRIMARY (Muse). Lightning only via PRIOR_STUDENT_MODEL on an explicit lane. */
+/** Student = Foundry PRIMARY (Inkling 2 Mini). Lightning only via PRIOR_STUDENT_MODEL on an explicit lane. */
 export const STUDENT_MODEL: ModelRef = PRIMARY_MODEL;
 export const TEACHER_MODEL: ModelRef = "openrouter:anthropic/claude-opus-5";
 export const CRITIC_MODEL: ModelRef = "openrouter:openai/gpt-5.6-sol";

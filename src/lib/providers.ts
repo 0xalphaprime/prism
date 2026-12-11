@@ -85,12 +85,12 @@ export const PROVIDERS: ProviderMeta[] = [
   },
 ];
 
-/** Foundry PRIMARY: muse-glimmer:30b (alias muse128, Q4_K_M, 128K). */
-export const PRIMARY_MODEL_FALLBACK = "muse-glimmer:30b";
+/** Foundry PRIMARY: inkling-2-mini:26b-a5b-iq4_NL (IQ4_NL, 524K). */
+export const PRIMARY_MODEL_FALLBACK = "inkling-2-mini:26b-a5b-iq4_NL";
 /** Prior student. Only lanes that explicitly opt in use this. */
 export const PRIOR_STUDENT_MODEL_FALLBACK = "nemotron-3.5-lightning:latest";
 
-/** Bare Ollama tags (`muse-glimmer:30b`) become `ollama:…`; full refs pass through. */
+/** Bare Ollama tags (`inkling-2-mini:26b-a5b-iq4_NL`) become `ollama:…`; full refs pass through. */
 function envModelRef(raw: string | undefined, fallback: string): ModelRef {
   const value = raw?.trim() || fallback;
   return (parseModelRef(value) ? value : `ollama:${value}`) as ModelRef;
@@ -111,13 +111,19 @@ export const PRIOR_STUDENT_MODEL: ModelRef = envModelRef(
 const FOUNDRY_MODEL_OPTIONS: ModelOption[] = [
   {
     ref: `ollama:${PRIMARY_MODEL_FALLBACK}`,
-    label: "Muse Glimmer 30B (Foundry PRIMARY)",
+    label: "Inkling 2 Mini 26B (Foundry PRIMARY)",
     provider: "ollama",
     tier: "standard",
   },
   {
     ref: "ollama:muse128",
-    label: "Muse 128K alias (Foundry PRIMARY)",
+    label: "Muse 128K alias (prior fallback)",
+    provider: "ollama",
+    tier: "standard",
+  },
+  {
+    ref: "ollama:muse-glimmer:30b",
+    label: "Muse Glimmer 30B (prior fallback)",
     provider: "ollama",
     tier: "standard",
   },
@@ -251,7 +257,7 @@ export const MODEL_OPTIONS: ModelOption[] = withEnvModel(
   "Foundry PRIMARY (PRIMARY_MODEL)",
 );
 
-/** Default model on a given channel. Ollama = Foundry PRIMARY (Muse), never Lightning. */
+/** Default model on a given channel. Ollama = Foundry PRIMARY (Inkling 2 Mini), never Lightning. */
 export const DEFAULT_MODEL_BY_PROVIDER: Record<ProviderId, ModelRef> = {
   openai: "openai:gpt-4o-mini",
   anthropic: "anthropic:claude-haiku-4-5-20251001",
