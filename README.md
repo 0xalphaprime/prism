@@ -1,89 +1,87 @@
 <p align="center">
-  <img src="public/prism-mark.png" alt="Prism" width="112" height="112" />
+  <img src="public/prism-mark.png" alt="Prism" width="88" height="88" />
 </p>
 
 <h1 align="center">Prism</h1>
 
 <p align="center">
-  <strong>Only variety can absorb variety.</strong><br />
-  — W. Ross Ashby
+  <strong>Build your own AI swarm.</strong><br />
+  <em>Only variety can absorb variety.</em> — W. Ross Ashby
 </p>
 
-A no-code **mixture-of-agents (MoA) laboratory**: compose multi-agent workflows as a living graph — context in upstream, specialists and models on each branch, **Step** or **Run all**, then read the run on **Trace**.
+Some problems come back every week. Prism lets you keep the team you built to solve them.
 
-The graph is how you compose the pathway. **Trace** is the report: who each hop saw, outputs in graph order, Judge keep/omit/never-say, and export files (human report, agent pack, causal JSONL). Prism does **not** train — it produces inspectable runs.
+Connect AI agents on a canvas without writing code. Give each one a role and a model, choose what they can see, and follow the work from the first brief to the final recommendation. Next week, change the evidence and run the same team again.
 
-Prism harnesses complexity by giving the system enough structured variety — roles, models, paths — to steer hard problems, not by collapsing everything into one linear chat.
+<p align="center">
+  <a href="https://paino.io/#prism"><img src="https://paino.io/projects/prism.jpg" alt="Watch the Prism demo: build a team, connect a Skeptic and inspect the handoffs" width="720" /></a><br />
+  <a href="https://paino.io/#prism"><strong>▶ Watch the 1:42 demo</strong></a> · <a href="#quickstart">Try it without an API key</a>
+</p>
 
-## Status
+## One brief, three perspectives
 
-**Ships today:** graph chrome (Add tile / Delete / rewire, Expand workspace, presets), **Builder** (type an archetype → graph), architectures (save / template / export), Connections + provider verify, **Step / Run all**, **Trace** (Scan / Engineer, isolation chips, Copy all + export), **Eval Lab** (frozen questions × isolated graphs × scored report), starter MoA and **Student vs teachers** (Hub-only Nemo + teachers → Judge → second Nemo).
+**A customer requests a demo. The request lands in the CRM, but nobody follows up. What should we change first?**
 
-This is an early lab release. Expect sharp edges; issues and PRs welcome.
+In the film, three specialists get the same brief independently. Each sends its answer to a **Judge**. Here’s an example of what each could contribute:
+
+| Role | Contribution |
+| --- | --- |
+| Designer | “Tell the customer when to expect a reply.” |
+| Engineer | “Assign an owner as soon as the request arrives.” |
+| Skeptic | “What happens if that person is away?” |
+| Judge | “Test the handoff: submit a request while the owner is out and check that a backup receives it.” |
+
+Open **Trace** to see what each agent received and what it passed along. If the next problem is duplicate requests from a double tap on mobile, keep the team and give it the new evidence.
 
 ## Quickstart
+
+Install [Node.js](https://nodejs.org/) with npm (tested on Node 22). If you have Git, run all four commands below. Otherwise, [download the ZIP](https://github.com/0xalphaprime/prism/archive/refs/heads/master.zip), extract it, open a terminal in the extracted folder and run only the last two commands.
 
 ```bash
 git clone https://github.com/0xalphaprime/prism.git
 cd prism
-cp .env.example .env.local   # add your provider keys
-npm install
-npm run dev
+npm ci --ignore-scripts
+npx next dev --hostname 127.0.0.1 --port 3001
 ```
 
-Open **[http://localhost:3001](http://localhost:3001)** (Prism uses port **3001**, not 3000).
+Open **[Prism on your computer](http://127.0.0.1:3001)**. Leave the terminal running while you explore. Press `Ctrl+C` there to stop the server.
 
-If you open it over Tailscale (e.g. `http://100.111.89.59:3001`), that host must be in `allowedDevOrigins` in `next.config.ts` or Next 16 blocks `/_next` chunks — you’ll see the chrome with an empty canvas. Add other LAN/Tailscale hosts via `PRISM_DEV_ORIGINS` (comma-separated). IDs work over plain HTTP (no `crypto.randomUUID` secure-context requirement).
+### Your first handoff — no API key needed
 
-Provider keys stay in `.env.local` (never commit real keys). `.env*` is gitignored; [`.env.example`](.env.example) lists the empty placeholders.
+1. In **Lab**, select **Starter MoA** from the **Patch** menu. This built-in team uses a Researcher, Writer and Critic. The film shows a custom team.
+2. Follow the lines from **Context Hub** through **Split** to the three agents and back to the **Judge**.
+3. Click **Step** once. **Trace** opens with *Stepped Context Hub.* Look for **Hub notes** to read the brief. This first step runs locally without calling a model.
+4. Return to **Canvas**. Choose **Add tile → Agent** and double-click the new tile to give it a role. Try a Skeptic who asks, “What assumption would make this fail?”
 
-```bash
-# verify providers
-curl 'http://localhost:3001/api/providers?probe=1'
-```
+Prism saves your canvas in this browser. Use **More → Export** for a portable copy. Check the context and run history before sharing it.
 
-In the app: **Connections → Verify providers** flips cards to Connected when a key works.
+### Run the models
 
-A friend can start with **one** OpenRouter key (`OPEN_ROUTER_HERMES_API_KEY`) and the **Starter MoA** template. **Student vs teachers** also wants Ollama (`OLLAMA_BASE_URL`) for the local student, which runs Foundry PRIMARY (`PRIMARY_MODEL`, default `inkling-2-mini:26b-a5b-iq4_NL`); teachers still go through OpenRouter.
+The next step in Starter MoA uses a model. To run the original team, select **Starter MoA** and remove any extra tiles you added, or start with a fresh copy from **More → Template**.
 
-## Docs
+1. Create `.env.local` in the project folder. Use [`.env.example`](.env.example) to find the setting for your provider. For example, set `OPENAI_API_KEY` for OpenAI or `OLLAMA_BASE_URL` for an existing Ollama server. Keep credentials out of Git.
+2. Restart the server with the same `npx` command. Open **Conn → Verify all** to check the connection.
+3. Choose a model your provider serves for **Split**, **each agent** and the **Judge**. The preset can mix providers. Enter your question in **Prompt** and add the facts in **Context**.
+4. From **Canvas**, click **Reset** to start fresh, then **Step** to inspect one handoff at a time or **Run all** to finish the workflow. Compare the answers in **Trace**.
 
-- **[Brand lock](docs/BRAND.md)** — Ashby tagline (canonical)
-- **[Product guide (v1)](docs/GUIDE.md)** — node kinds, Label / Role / Steer / Prompt, Trace, Eval Lab, Student vs teachers, research mapping
-- **[Variety toolkit](docs/VARIETY.md)** — Ashby-guided attributes & roadmap brainstorm
-- **[Publish package schema](docs/PUBLISH.md)** — portable architecture + sample runs for gallery / fork
-- **[Research notes](RESEARCH.md)** — MoA lineage and orchestration stack
+Cloud models receive the inputs you send them and may incur charges. Start with fictional data.
 
-## What you can do now
+## Explore further
 
-1. **New architecture** — type the archetype; Builder emits the graph. Or load **Starter MoA** / **Student vs teachers**
-2. Set architecture **Prompt** (run intent) — optional: open **Context** and add notes, files, URLs, or Airtable records to this run’s pack
-3. Tune **Role**, **Steer**, **Model**, and node **Prompt** on tiles (select → **Expand**)
-4. **Run all** (or **Step** one hop) — Prism jumps to **Trace**
-5. Scan the spine (who saw whom), then **Export** if you want a pack for another chat or a training loop
-6. Open **Eval** to queue the same question across baseline / teacher refine / teacher+critic
-7. Try talk: `add a summarizer before the judge`
+- **Eval Lab** — compare different team designs on the same set of questions. Start with the included sample set.
+- **Board** — collect independent opinions, read the Chair’s memo and compare it with a single generalist’s answer.
+- **Builder** — describe a team and generate a starting graph you can edit.
 
-## Stack
+Prism is an early, open-source experiment in mixture-of-agents workflows. It runs and compares teams; it doesn’t train models.
 
-- Next.js + React + TypeScript
-- React Flow (`@xyflow/react`)
-- Zustand
+[Product guide](docs/GUIDE.md) · [Research notes](RESEARCH.md) · [Variety toolkit](docs/VARIETY.md) · [Package format](docs/PUBLISH.md) · [Brand](docs/BRAND.md)
 
-## North star
+## Contributing
 
-The unit of expression is an **architecture** people can build, share, and fork — not a chat transcript. Longer term: a gallery / marketplace of pathways (research, science, product, …), with optional tiny attribution when a published template is used on hosted runs. **Not in this release** — first we make a tool people want to use.
+Built with Next.js, React, TypeScript, React Flow and Zustand. Issues and pull requests are welcome. Tell us what you tried, what you expected and what happened. Use fictional examples and leave out keys, private prompts and `.env.local` contents.
+
+Contributors keep copyright to their work and license it under the same MIT terms unless we agree otherwise.
 
 ## License
 
 [MIT](LICENSE) — Copyright (c) 2026 0xalphaprime.
-
-## Contributing
-
-Issues and pull requests are welcome. Please:
-
-- Do **not** paste API keys, tokens, or `.env.local` contents into issues or PRs
-- Keep changes focused; match existing UI and docs vocabulary (Context Hub, Split, Steer, …)
-- Prefer a short description of *why* in the PR body
-
-You keep copyright on your contributions under the same MIT terms unless we agree otherwise.
