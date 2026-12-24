@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type PrismMode = "lab" | "eval" | "board";
+export type PrismMode = "lab" | "eval" | "board" | "swarm";
 
 const MODES: Array<{
   id: PrismMode;
@@ -23,6 +23,13 @@ const MODES: Array<{
     label: "BOARD",
     href: "/board",
     title: "Personal board deliberation console",
+  },
+  {
+    id: "swarm",
+    num: "04",
+    label: "SWARM",
+    href: "/swarm",
+    title: "Build and review a project with a team",
   },
 ];
 
