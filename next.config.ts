@@ -39,6 +39,7 @@ const extraOrigins =
     .filter(Boolean) ?? [];
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["typescript"],
   // Foundry-style keys (no NEXT_PUBLIC_ prefix) inlined so client graph
   // defaults and server runs agree. Empty → Muse / Lightning fallbacks in providers.ts.
   env: {
@@ -50,14 +51,7 @@ const nextConfig: NextConfig = {
   },
   // Tailscale / LAN hosts must be listed or Next 16 blocks /_next chunks
   // and the canvas never hydrates (empty grid, chrome still SSR'd).
-  allowedDevOrigins: [
-    "100.111.89.59",
-    "172.29.1.215",
-    "127.0.0.1",
-    "*.ts.net",
-    "*.trycloudflare.com",
-    ...extraOrigins,
-  ],
+  allowedDevOrigins: ["127.0.0.1", ...extraOrigins],
 };
 
 export default nextConfig;

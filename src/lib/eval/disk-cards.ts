@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { homedir } from "node:os";
 
 /** Signed source of truth. Server-only — do not import from client. */
 export const FOUNDRY_EVAL_CARDS_DIR =
   process.env.PRISM_EVAL_CARDS_DIR?.trim() ||
-  path.join("/home/alpha/projects/foundry/lora/eval-cards");
+  path.join(homedir(), "projects", "foundry", "lora", "eval-cards");
 
 const CARD_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

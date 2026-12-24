@@ -218,6 +218,7 @@ export async function chatCompletion(args: {
   messages: ChatMessage[];
   temperature?: number;
   max_tokens?: number;
+  signal?: AbortSignal;
 }) {
   const resolved = resolveProvider(args.provider);
   if (!resolved?.baseUrl) {
@@ -239,6 +240,7 @@ export async function chatCompletion(args: {
       .map((m) => ({ role: m.role, content: m.content }));
 
     const res = await fetch(`${resolved.baseUrl}/v1/messages`, {
+      signal: args.signal,
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -306,6 +308,7 @@ export async function chatCompletion(args: {
   }
 
   const res = await fetch(`${resolved.baseUrl}/chat/completions`, {
+    signal: args.signal,
     method: "POST",
     headers,
     body: JSON.stringify({

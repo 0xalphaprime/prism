@@ -13,7 +13,7 @@ export type FeedProbe = {
 };
 
 function homeDir() {
-  return process.env.HOME || os.homedir() || "/home/alpha";
+  return process.env.HOME || os.homedir();
 }
 
 export function skillRoots() {

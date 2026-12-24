@@ -18,6 +18,8 @@ Connect AI agents on a canvas without writing code. Give each one a role and a m
   <a href="https://paino.io/#prism"><strong>▶ Watch the 1:42 demo</strong></a> · <a href="#quickstart">Try it without an API key</a>
 </p>
 
+**Try 04 Swarm** · [Start Prism locally](#quickstart) and build a working page. Watch a reviewer block a missing requirement, repair the page and compare both revisions. No API key required for practice.
+
 ## One brief, three perspectives
 
 **A customer requests a demo. The request lands in the CRM, but nobody follows up. What should we change first?**
@@ -45,6 +47,14 @@ npx next dev --hostname 127.0.0.1 --port 3001
 ```
 
 Open **[Prism on your computer](http://127.0.0.1:3001)**. Leave the terminal running while you explore. Press `Ctrl+C` there to stop the server.
+
+### Swarm Studio — build, review, repair
+
+1. Open **[04 Swarm](http://127.0.0.1:3001/swarm)** → **Run practice**. A local, deterministic exercise builds a fictional trail guide. It uses the real checkpoint and review workflow, not an AI model.
+2. **Product review** spots a missing rain plan. Click **Repair & recheck**. Open **Rain plan** in the new preview. Select the earlier **Changes required** checkpoint to see the old version.
+3. Click **Back to latest** → **Keep locally** → **Download page**. Nothing is deployed.
+
+For your own brief, choose **Use my models**. The [Swarm guide](docs/SWARM.md) covers setup, editable assignments, local storage, spending limits and recovery. Use the loopback address above, not a public tunnel.
 
 ### Your first handoff — no API key needed
 

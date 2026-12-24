@@ -152,6 +152,7 @@
   font-weight: 600;
 }
 
+.mode-seg.mode-swarm.is-active .mode-seg-pip,
 .mode-seg.mode-lab.is-active .mode-seg-pip,
 .mode-seg.mode-board.is-active .mode-seg-pip {
   background: var(--signal-orange);
@@ -161,6 +162,12 @@
 .mode-seg.mode-eval.is-active .mode-seg-pip {
   background: var(--eval-accent);
   box-shadow: 0 0 6px var(--eval-accent);
+}
+
+@media (max-width: 680px) {
+  .rack-left .rack-unit, .rack-left .rack-word, .mode-seg-pip { display: none; }
+  .mode-seg { white-space: nowrap; padding: 0.45rem 0.26rem; font-size: 0.59rem; letter-spacing: 0; }
+  .rack-left { gap: 0.35rem; }
 }
 
 /* Center Architecture Patch Control + Bracket Tabs */
